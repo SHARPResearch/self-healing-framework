@@ -1,0 +1,22 @@
+{
+  "start": 1795355724.2098796,
+  "end": 1795368924.2348683,
+  "warmup_minutes": 60.0,
+  "fault_seconds": 180,
+  "recover_seconds": 420,
+  "scrape_seconds": 5.0,
+  "namespace": "online-boutique",
+  "services": [
+    "paymentservice",
+    "cartservice",
+    "productcatalogservice"
+  ],
+  "faults": [
+    "cpu_stress",
+    "memory_stress",
+    "pod_kill",
+    "network_delay"
+  ],
+  "benign": true,
+  "traffic_minutes": 60
+}

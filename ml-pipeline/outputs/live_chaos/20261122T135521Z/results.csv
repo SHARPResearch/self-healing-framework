@@ -1,0 +1,16 @@
+service,policy,faults,detected,median_ttd_s,false_alarms_per_hour,mcc,event_recall,promotions,incidents_learned,benign_promotions,false_alarms_per_hour_after_rollout,false_alarms_per_hour_traffic_x3,operator_queries,answered_new_normal,restarts,false_alarms_after_restart_share,decisions
+cartservice,static,4,4,5.0,260.98,0.206,0.75,0,0,0,690.0,75.0,0,0,2,0.107,
+cartservice,cadal,4,4,10.0,200.12,0.2533,0.75,2,1,1,390.0,213.0,0,0,2,0.139,incident/hold concept_drift/promote no_change/resume concept_drift/promote
+cartservice,cadal_early,4,4,10.0,200.12,0.2533,0.75,2,1,1,390.0,213.0,0,0,2,0.139,incident/hold concept_drift/promote no_change/resume* no_change/resume concept_drift/promote
+cartservice,cadal_restart,4,4,5.0,241.98,0.2215,0.75,1,0,1,690.0,18.0,0,0,2,0.115,restart/hold concept_drift/promote
+cartservice,deployed,4,4,5.0,241.98,0.2215,0.75,1,0,1,690.0,18.0,0,0,2,0.115,restart/hold concept_drift/promote
+paymentservice,static,4,4,5.0,640.13,0.0828,1.0,0,0,0,468.0,652.0,0,0,2,0.056,
+paymentservice,cadal,4,4,5.0,606.28,0.1031,1.0,1,0,1,468.0,652.0,0,0,2,0.059,incident/hold incident/hold incident/hold concept_drift/promote
+paymentservice,cadal_early,4,4,5.0,606.28,0.1031,1.0,1,0,1,468.0,652.0,0,0,2,0.059,incident/hold incident/hold incident/hold concept_drift/promote
+paymentservice,cadal_restart,4,4,5.0,606.28,0.1031,1.0,1,0,1,468.0,652.0,0,0,2,0.059,restart/hold incident/hold concept_drift/promote
+paymentservice,deployed,4,4,5.0,606.28,0.1031,1.0,1,0,1,468.0,652.0,0,0,2,0.059,restart/hold incident/hold concept_drift/promote
+productcatalogservice,static,4,4,7.5,279.69,0.2235,1.0,0,0,0,84.0,454.0,0,0,2,0.102,
+productcatalogservice,cadal,4,4,7.5,173.1,0.3213,1.0,1,0,1,84.0,106.0,0,0,2,0.165,incident/hold incident/hold concept_drift/promote no_change/resume
+productcatalogservice,cadal_early,4,4,7.5,173.1,0.3213,1.0,1,0,1,84.0,106.0,0,0,2,0.165,incident/hold incident/hold concept_drift/promote no_change/resume
+productcatalogservice,cadal_restart,4,4,7.5,173.1,0.3213,1.0,1,0,1,84.0,106.0,0,0,2,0.165,restart/hold concept_drift/promote no_change/resume
+productcatalogservice,deployed,4,4,7.5,173.1,0.3213,1.0,1,0,1,84.0,106.0,0,0,2,0.165,restart/hold concept_drift/promote no_change/resume

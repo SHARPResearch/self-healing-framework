@@ -335,7 +335,9 @@ What this run shows:
 - **CADAL adopts benign changes.** Each rollout was followed by a quarantine that ended in
   `concept_drift/promote`, so all three were learned as new normals (static adopts nothing by
   design). On product catalog the 3x traffic period dropped from 602 false alarms per hour
-  (static) to 76 after CADAL promoted; on cart a memory level shift dropped from 570 to 12.
+  (static) to 76 after CADAL promoted; on cart, in the block after a memory level shift, 501 (static)
+  against 12. It is not always a gain: on cart under 3x traffic CADAL alarmed more than static in
+  one block (388 vs 106) before a later promotion brought it to 77.
 - **False alarms are still far too high to page on.** CADAL cuts them by 17% on average, but
   326 per hour means the service alarms on almost half of all scrapes. Splitting the false alarms
   into 30 min blocks of the run (computed from `telemetry.parquet`) shows why:

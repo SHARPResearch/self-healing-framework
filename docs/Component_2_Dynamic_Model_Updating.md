@@ -253,6 +253,17 @@ held-out SMD entities (MCC, CADAL vs static, same detector):
   over all scenarios.
 - **NAB** (46 real series): small, non-significant gain.
 - **RCAEval:** the improved detector catches all Online Boutique faults with MCC 0.700 vs 0.368.
+- **Live Online Boutique on Kubernetes** (12 Chaos Mesh faults, then 3 rollouts and 3x traffic;
+  `RESULTS_COMPONENT2.md` §10.1):
+  - Detection: 12 of 12 faults, within 10 s, including every network delay through the probe
+    latency feature.
+  - Adaptation: CADAL adopted all 3 rollouts as new normals, and cut false alarms by 17% (394 to
+    327 per hour).
+  - Limitation: false alarms stay too high to page on (the service alarms on about half of all
+    scrapes). The causes are a warm-up taken while memory was still ramping after the cluster
+    started, and faults that leave a lasting memory shift, which CADAL safely refuses to learn
+    because it overlaps the incident.
+  - The live run never needed an operator question (0 queries).
 
 ## 7. Threats to validity (put these in the paper)
 
@@ -271,6 +282,10 @@ held-out SMD entities (MCC, CADAL vs static, same detector):
   than the quarantine is indistinguishable from a new normal without labels. The change prior
   and longer silent quarantine reduce this risk but cannot remove it.
 - **Closest prior work unread** (Myrtollari et al. 2025), see Section 2.
+- **One live run, short days.** The live evaluation is a single 4 hour campaign on a laptop
+  minikube cluster, with a 30 minute lifecycle "day" instead of one day, three faulty services
+  and a warm-up that was not steady state. Its false alarm rate is a property of that setup as
+  much as of the method.
 
 ## 8. Where this could be published
 

@@ -308,6 +308,59 @@ apart) on payment, cart and product catalog, scored from Prometheus every 5 s
   alarms per hour outside the faults). CADAL held every time, so nothing wrong was learned, but
   it did not repair the baseline either. Treating restarts as change events is the next step.
 
+### 10.1 Second live run (`outputs/live_chaos/20261122T135521Z/`)
+
+The same 12 faults, now with eight features (the blackbox probe's response time,
+`probe_latency`, added after the miss above) and a 60 minute warm-up. After the faults
+came a benign phase: a rollout of each of the three services (a new pod, 10 min apart), then
+the load generator raised from 10 to 30 users for 60 min. Two policies were added: `cadal_restart`
+(restarts sent as change events) and `deployed` (exactly the configuration ml-backend runs,
+including operator queries answered by a simulated operator after 60 scrapes).
+
+| policy | detected | median time to detect | false alarms / h | after a rollout | under 3x traffic | rollouts adopted | incidents learned |
+|---|---|---|---|---|---|---|---|
+| static | 12 of 12 | 5 to 7.5 s | 393.6 | 414.0 | 393.7 | 0 | 0 |
+| cadal | 12 of 12 | 5 to 10 s | 326.5 | 314.0 | 323.7 | 3 | 1 |
+| cadal_early | 12 of 12 | 5 to 10 s | 326.5 | 314.0 | 323.7 | 3 | 1 |
+| cadal_restart | 12 of 12 | 5 to 7.5 s | 340.5 | 414.0 | 258.7 | 3 | 0 |
+| deployed | 12 of 12 | 5 to 7.5 s | 340.5 | 414.0 | 258.7 | 3 | 0 |
+
+False alarms are counted per hour of scrapes outside the fault windows (720 scrapes per hour),
+averaged over the three services. Per service: `results.csv`.
+
+What this run shows:
+
+- **Detection is complete.** All four network delays are now caught, through `probe_latency`
+  alone; the first run missed one. Every fault is flagged within 10 s.
+- **CADAL adopts benign changes.** Each rollout was followed by a quarantine that ended in
+  `concept_drift/promote`, so all three were learned as new normals (static adopts nothing by
+  design). On product catalog the 3x traffic period dropped from 602 false alarms per hour
+  (static) to 76 after CADAL promoted; on cart a memory level shift dropped from 570 to 12.
+- **False alarms are still far too high to page on.** CADAL cuts them by 17% on average, but
+  326 per hour means the service alarms on almost half of all scrapes. Splitting the false alarms
+  into 30 min blocks of the run (computed from `telemetry.parquet`) shows why:
+  - Payment alarmed on 90% of scrapes from the first fault onward. Its memory was still ramping
+    up after the cluster started (25 MB to 48 MB) during the warm-up, then settled at 61 MB
+    after the CPU stress fault and stayed there. The warm-up hour was not steady state.
+  - Faults leave residue. Memory stress and pod kills move a service's memory to a new level
+    that persists. CADAL attributes the shift to the incident (it overlaps a fault window) and
+    holds, which is the safe rule (never learn an incident) but leaves the old baseline in place:
+    payment held three times and only promoted in the final 30 min block (18 false alarms per hour
+    there).
+  - 3x traffic moves network and CPU 5 to 7 robust standard deviations; it is a new normal only
+    once CADAL promotes.
+- **Restart events cost a little here.** Sending restarts as change events (`cadal_restart`,
+  `deployed`) opens a `restart/hold` that replaces a later promotion on cart, so cart stays at
+  242 false alarms per hour instead of 200. It helped under 3x traffic (259 vs 324).
+- **The operator was never asked.** `deployed` made 0 queries: every quarantine resolved itself
+  (promote or hold) before reaching the ask branch. The operator loop is therefore validated on
+  SMD (§9) and in unit tests, not yet on live traffic.
+
+Next steps, in order of expected effect: start the warm-up only after every pod's memory has
+settled (or re-fit after the first quiet hour), let a held quarantine that stays steady after
+the fault window has ended reopen as a candidate new normal (with an operator question), and
+use memory as a rate of change rather than a level.
+
 ## 11. Sequential early stop (`outputs/final/smd_early/`)
 
 Every quarantine used to wait its full length (1,440 events, one day at SMD's rate). With

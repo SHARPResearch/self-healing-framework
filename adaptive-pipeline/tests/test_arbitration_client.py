@@ -3,6 +3,7 @@ test_arbitration_client.py
 Tests to prove our Telephone Line works and the Emergency Backup triggers on failure.
 """
 import pytest
+import requests
 from unittest.mock import patch, Mock
 from app.arbitration_client import ArbitrationClient
 
@@ -25,8 +26,8 @@ def test_client_fallback_on_network_failure():
     """If the API is unreachable, the client must trigger the safe local fallback."""
     client = ArbitrationClient()
     
-    # Simulate a network crash
-    with patch('requests.post', side_effect=Exception("Connection Refused")):
+    # Simulate a specific Network Connection Error (not a generic Exception)
+    with patch('requests.post', side_effect=requests.exceptions.ConnectionError("Connection Refused")):
         result = client.send_for_arbitration({}, {"action": "RESTART_POD"}, {})
 
     assert result["winning_engine"] == "RL_ENGINE_LOCAL_FALLBACK"

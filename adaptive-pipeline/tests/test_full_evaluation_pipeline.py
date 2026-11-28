@@ -1,6 +1,6 @@
 """
 test_full_evaluation_pipeline.py
-Integration test proving the complete evaluation pipeline works end-to-end.
+Integration test proving complete evaluation pipeline works end-to-end.
 This test runs: Episode Generation → Ablation Study → Statistical Analysis → Report Generation
 """
 import os

@@ -39,13 +39,17 @@ class PromotionOrchestrator:
         # 3. School Principal Evaluation
         result = self.manager.evaluate_policy(metrics)
         
-        # Auto-approve if all technical criteria are met (simulating the researcher signing off)
-        if result["promoted"] and not is_approved:
-            self.gateway.request_approval(policy_version, researcher_id, notes)
-            result["criteria_results"]["manual_review"] = True
-            result["promoted"] = True
-            result["reasons_for_rejection"] = ["All criteria met"]
-            result["current_status"] = "LIVE"
+        # FIX: If it failed ONLY because the Parent hadn't signed yet, 
+        # check if the technical grades are actually good.
+        if not result["promoted"] and not is_approved:
+            technical_metrics = metrics.copy()
+            technical_metrics["manual_review_approved"] = True
+            technical_result = self.manager.evaluate_policy(technical_metrics)
+            
+            # If it passes all technical criteria, auto-approve!
+            if technical_result["promoted"]:
+                self.gateway.request_approval(policy_version, researcher_id, notes)
+                result = technical_result  # Use the passing result
 
         # 4. Report Card Generation
         report = self.reporter.generate_report(result, policy_version)

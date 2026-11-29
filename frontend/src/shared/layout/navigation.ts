@@ -17,6 +17,7 @@ import {
   Settings,
   Sliders,
   Zap,
+  Gavel,
 } from "lucide-react";
 
 export interface NavItem {
@@ -43,6 +44,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { label: "Overview", to: "/decision-engine", icon: LayoutDashboard },
       { label: "RL Policy", to: "/rl-policy", icon: Brain },
+      { label: "Arbitration", to: "/arbitration", icon: Gavel },
       { label: "Dependency graph", to: "/dependency-graph", icon: GitBranch },
       { to: "/anomalies", label: "Anomalies", icon: AlertTriangle },
       { label: "Decisions", to: "/decisions", icon: Zap },

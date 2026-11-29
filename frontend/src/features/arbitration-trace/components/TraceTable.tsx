@@ -16,10 +16,10 @@ import type { ArbitrationTrace } from "../data/useArbitrationTraces";
 
 interface TraceTableProps {
   traces: ArbitrationTrace[];
-  onRowClick: (trace: ArbitrationTrace) => void;
+  onRowClick: (trace: ArbitrationTrace) => void; // <-- Added this
 }
 
-export function TraceTable({ traces }: TraceTableProps) {
+export function TraceTable({ traces, onRowClick }: TraceTableProps) { // <-- Added onRowClick here
   return (
     <div className="rounded-xl border border-border/60 overflow-hidden">
       <Table>

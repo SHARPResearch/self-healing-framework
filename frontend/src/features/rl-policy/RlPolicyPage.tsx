@@ -8,7 +8,7 @@ import { PolicyStatusBadge } from "./components/PolicyStatusBadge";
 import { WinRateCard } from "./components/WinRateCard";
 import { QValueChart } from "./components/QValueChart";
 import { LearningProgressChart } from "./components/LearningProgressChart";
-import { useRlPolicyMetrics } from "./data/useRlPolicyMetrics";
+import { useRlPolicyMetrics } from "./data/useRlPolicy";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Cpu, GitCompareArrows, ShieldCheck } from "lucide-react";
 

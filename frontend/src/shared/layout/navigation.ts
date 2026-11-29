@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Bell,
   Bot,
+  Brain,
   Cpu,
   Eye,
   UserCheck,
@@ -41,6 +42,7 @@ export const navGroups: NavGroup[] = [
     label: "Decision Engine",
     items: [
       { label: "Overview", to: "/decision-engine", icon: LayoutDashboard },
+      { label: "RL Policy", to: "/rl-policy", icon: Brain },
       { label: "Dependency graph", to: "/dependency-graph", icon: GitBranch },
       { to: "/anomalies", label: "Anomalies", icon: AlertTriangle },
       { label: "Decisions", to: "/decisions", icon: Zap },

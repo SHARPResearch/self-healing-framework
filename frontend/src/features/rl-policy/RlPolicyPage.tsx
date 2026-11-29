@@ -13,9 +13,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Cpu, GitCompareArrows, ShieldCheck } from "lucide-react";
 
 export function RlPolicyPage() {
-  const { data: metrics, isLoading } = useRlPolicyMetrics();
+  const { data: metrics, loading } = useRlPolicyMetrics();
 
-  if (isLoading || !metrics) {
+  if (loading || !metrics) {
     return (
       <AppShell pageTitle="RL Policy Engine">
         <div className="space-y-4">

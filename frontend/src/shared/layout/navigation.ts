@@ -18,6 +18,7 @@ import {
   Sliders,
   Zap,
   Gavel,
+  FlaskConical,
 } from "lucide-react";
 
 export interface NavItem {
@@ -46,6 +47,7 @@ export const navGroups: NavGroup[] = [
       { label: "RL Policy", to: "/rl-policy", icon: Brain },
       { label: "Arbitration", to: "/arbitration", icon: Gavel },
       { label: "Shadow Training", to: "/shadow-training", icon: Eye },
+      { label: "Ablation studies", to: "/ablation", icon: FlaskConical },
       { label: "Dependency graph", to: "/dependency-graph", icon: GitBranch },
       { to: "/anomalies", label: "Anomalies", icon: AlertTriangle },
       { label: "Decisions", to: "/decisions", icon: Zap },

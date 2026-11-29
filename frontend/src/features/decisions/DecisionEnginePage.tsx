@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowUpRight,
+  Brain,
   Cpu,
   Eye,
   GitBranch,
@@ -19,6 +20,12 @@ import {
 } from "@/lib/api";
 
 const LINKS = [
+  {
+    to: "/rl-policy",
+    label: "RL Policy",
+    detail: "Dueling DQN & GCN state embedding",
+    icon: Brain,
+  },
   {
     to: "/dependency-graph",
     label: "Dependency graph",

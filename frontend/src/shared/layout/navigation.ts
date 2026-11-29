@@ -45,6 +45,7 @@ export const navGroups: NavGroup[] = [
       { label: "Overview", to: "/decision-engine", icon: LayoutDashboard },
       { label: "RL Policy", to: "/rl-policy", icon: Brain },
       { label: "Arbitration", to: "/arbitration", icon: Gavel },
+      { label: "Shadow Training", to: "/shadow-training", icon: Eye }
       { label: "Dependency graph", to: "/dependency-graph", icon: GitBranch },
       { to: "/anomalies", label: "Anomalies", icon: AlertTriangle },
       { label: "Decisions", to: "/decisions", icon: Zap },

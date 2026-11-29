@@ -31,6 +31,7 @@ import { RuleListPage } from "@/features/rules/RuleListPage";
 import { RuleDetailPage } from "@/features/rules/RuleDetailPage";
 import { RlPolicyPage } from "@/features/rl-policy/RlPolicyPage";
 import { ArbitrationTracePage } from "@/features/arbitration-trace/ArbitrationTracePage";
+import { ShadowTrainingPage } from "@/features/shadow-training/ShadowTrainingPage";
 
 /**
  * Lazy loaded so their weight stays out of the shared bundle: marketing pulls
@@ -78,6 +79,7 @@ function App() {
         <Route path="/shadow" element={<ShadowPage />} />
         <Route path="/rl-policy" element={<RlPolicyPage />} />
         <Route path="/arbitration" element={<ArbitrationTracePage />} />
+        <Route path="/shadow-training" element={<ShadowTrainingPage />} />
         <Route path="/escalations" element={<EscalationsPage />} />
         <Route path="/rules" element={<RuleListPage />} />
         <Route path="/rules/:id" element={<RuleDetailPage />} />

@@ -29,6 +29,7 @@ import { DecisionListPage } from "@/features/decisions/DecisionListPage";
 import { DecisionEnginePage } from "@/features/decisions/DecisionEnginePage";
 import { RuleListPage } from "@/features/rules/RuleListPage";
 import { RuleDetailPage } from "@/features/rules/RuleDetailPage";
+import { RlPolicyPage } from "@/features/rl-policy/RlPolicyPage";
 
 /**
  * Lazy loaded so their weight stays out of the shared bundle: marketing pulls
@@ -74,6 +75,7 @@ function App() {
         <Route path="/decisions/:decisionId" element={<DecisionRunPage />} />
         <Route path="/executions" element={<ExecutionsPage />} />
         <Route path="/shadow" element={<ShadowPage />} />
+        <Route path="/rl-policy" element={<RlPolicyPage />} />
         <Route path="/escalations" element={<EscalationsPage />} />
         <Route path="/rules" element={<RuleListPage />} />
         <Route path="/rules/:id" element={<RuleDetailPage />} />

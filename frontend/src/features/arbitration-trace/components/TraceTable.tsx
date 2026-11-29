@@ -16,6 +16,7 @@ import type { ArbitrationTrace } from "../data/useArbitrationTraces";
 
 interface TraceTableProps {
   traces: ArbitrationTrace[];
+  onRowClick: (trace: ArbitrationTrace) => void;
 }
 
 export function TraceTable({ traces }: TraceTableProps) {
@@ -33,7 +34,7 @@ export function TraceTable({ traces }: TraceTableProps) {
         </TableHeader>
         <TableBody>
           {traces.map((trace) => (
-            <TableRow key={trace.decision_id}>
+            <TableRow key={trace.decision_id} className="cursor-pointer hover:bg-accent/50" onClick={() => onRowClick(trace)}>
               <TableCell className="font-mono text-[11px]">
                 {new Date(trace.timestamp).toLocaleTimeString()}
               </TableCell>

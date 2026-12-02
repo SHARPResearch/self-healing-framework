@@ -7,6 +7,9 @@ import time
 import logging
 import requests
 from dotenv import load_dotenv
+import torch
+from app.dueling_dqn import ACTION_SPACE
+from app.policy_metrics_logger import PolicyMetricsLogger
 
 load_dotenv()
 
@@ -80,6 +83,18 @@ def main():
                 # 3. Assemble the 55-dim State Vector (Your Novelty!)
                 log.info("🧠 Assembling 55-dim state vector (Anomaly + GCN + Telemetry)...")
                 state_vector = assembler.assemble(service_id=service_id, anomaly_id=anomaly_id)
+
+                                # Real Q-value snapshot from the live policy network
+                with torch.no_grad():
+                    q = policy_net(torch.FloatTensor(state_vector).unsqueeze(0))
+                    q_values = {a.value: round(float(q[0][i]), 3)
+                                for i, a in enumerate(ACTION_SPACE)}
+                policy_logger.log(
+                    policy_version="v0.1.0-shadow",
+                    arbitration_mode=arbitrator.mode.value,
+                    total_episodes=len(processed_anomaly_ids),
+                    q_values=q_values,
+                )
                 
                 # 4. Get RL Engine Recommendation
                 rl_action_enum = action_selector.select_action(state_vector)

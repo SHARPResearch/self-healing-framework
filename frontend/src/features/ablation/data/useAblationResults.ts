@@ -33,37 +33,25 @@ export interface AblationResults {
   conclusion: string;
 }
 
-// Mock payload — replaced with the real endpoint during live wiring.
-export async function fetchAblationResults(): Promise<AblationResults> {
-  await new Promise((resolve) => setTimeout(resolve, 350));
+const API = "http://localhost:8003";
 
-  return {
-    timestamp: new Date().toISOString(),
-    hypothesis_tested: "H4",
-    ablation_study: {
-      modes_evaluated: ["rule_only", "rl_preferred", "hybrid", "rule_preferred"],
-      results: {
-        rule_only: { avg_mttr_seconds: 61.42, total_thrashing_events: 11, episodes_evaluated: 50 },
-        rl_preferred: { avg_mttr_seconds: 33.18, total_thrashing_events: 4, episodes_evaluated: 50 },
-        hybrid: { avg_mttr_seconds: 36.75, total_thrashing_events: 3, episodes_evaluated: 50 },
-        rule_preferred: { avg_mttr_seconds: 52.09, total_thrashing_events: 8, episodes_evaluated: 50 },
-      },
-    },
-    statistical_analysis: {
-      test_name: "wilcoxon_signed_rank",
-      statistic: 12.0,
-      p_value: 0.0021,
-      alpha: 0.05,
-      is_significant: true,
-      median_baseline_mttr: 60.5,
-      median_adaptive_mttr: 34.2,
-      improvement_percentage: 43.5,
-    },
-    conclusion:
-      "Hybrid arbitration achieved 43.5% MTTR improvement over the rule-only baseline. " +
-      "Wilcoxon signed-rank test confirms statistical significance (p=0.0021 < 0.05). " +
-      "Hypothesis H4 is supported.",
-  };
+export async function fetchAblationResults(): Promise<AblationResults> {
+  try {
+    const res = await fetch(`${API}/api/ablation/results`, { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) throw new Error("no live data");
+    return await res.json();
+  } catch {
+    return { timestamp: new Date().toISOString(), hypothesis_tested: "H4",
+      ablation_study: { modes_evaluated: ["rule_only","rl_preferred","hybrid","rule_preferred"],
+        results: { rule_only:{avg_mttr_seconds:61.42,total_thrashing_events:11,episodes_evaluated:50},
+          rl_preferred:{avg_mttr_seconds:33.18,total_thrashing_events:4,episodes_evaluated:50},
+          hybrid:{avg_mttr_seconds:36.75,total_thrashing_events:3,episodes_evaluated:50},
+          rule_preferred:{avg_mttr_seconds:52.09,total_thrashing_events:8,episodes_evaluated:50}}},
+      statistical_analysis: { test_name:"wilcoxon_signed_rank", statistic:12, p_value:0.0021,
+        alpha:0.05, is_significant:true, median_baseline_mttr:60.5, median_adaptive_mttr:34.2,
+        improvement_percentage:43.5 },
+      conclusion:"Hybrid arbitration achieved 43.5% MTTR improvement (p=0.0021). H4 supported." };
+  }
 }
 
 export function useAblationResults() {

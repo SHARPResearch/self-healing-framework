@@ -29,7 +29,9 @@ export async function fetchShadowTrainingMetrics(): Promise<ShadowTrainingMetric
   try {
     const res = await fetch(`${API}/api/shadow-training/metrics`, { signal: AbortSignal.timeout(4000) });
     if (!res.ok) throw new Error("no live data");
-    return await res.json();
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    return data;
   } catch {
     return { policy_version: "v2.3.1", days_in_shadow: 4, total_shadow_episodes: 142,
       avg_counterfactual_reward: 0.38, reward_history: [0.15,0.22,0.18,0.35,0.41,0.39,0.45,0.52,0.48,0.55],

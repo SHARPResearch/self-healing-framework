@@ -39,7 +39,10 @@ export async function fetchAblationResults(): Promise<AblationResults> {
   try {
     const res = await fetch(`${API}/api/ablation/results`, { signal: AbortSignal.timeout(4000) });
     if (!res.ok) throw new Error("no live data");
-    return await res.json();
+    const data = await res.json();
+    // Check if the API returned an error object
+    if (data.error) throw new Error(data.error);
+    return data;
   } catch {
     return { timestamp: new Date().toISOString(), hypothesis_tested: "H4",
       ablation_study: { modes_evaluated: ["rule_only","rl_preferred","hybrid","rule_preferred"],

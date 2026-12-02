@@ -37,9 +37,10 @@ export async function fetchRlPolicyMetrics(): Promise<RlPolicyMetrics> {
   try {
     const res = await fetch(`${API}/api/rl-policy/metrics`, { signal: AbortSignal.timeout(3000) });
     if (!res.ok) throw new Error("no live data");
-    return await res.json();
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    return data;
   } catch {
-    // graceful fallback to mock so the page never breaks
     return { policy_version: "v2.3.1", status: "SHADOW_MODE", offline_win_rate: 0.68,
       shadow_win_rate: 0.61, catastrophic_outcomes: 0, q_value_variance: 0.042,
       total_episodes: 1247, current_q_values: { SCALE_UP: 2.8, SCALE_DOWN: 1.2, RESTART_POD: 3.5,

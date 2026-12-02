@@ -8,7 +8,6 @@ import logging
 import requests
 from dotenv import load_dotenv
 import torch
-from app.dueling_dqn import ACTION_SPACE
 from app.policy_metrics_logger import PolicyMetricsLogger
 
 load_dotenv()
@@ -36,6 +35,7 @@ def main():
     action_selector = ActionSelector(policy_net, epsilon_start=0.5, epsilon_end=0.3)
     arbitrator = HybridArbitrator(mode=ArbitrationMode.HYBRID)
     trace_logger = ArbitrationTraceLogger(log_dir="outputs")
+    policy_logger = PolicyMetricsLogger(log_dir="outputs")
     
     processed_anomaly_ids = set()
     

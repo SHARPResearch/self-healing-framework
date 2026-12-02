@@ -60,7 +60,7 @@ def get_rl_policy():
         "q_value_variance": 0.0,
         "total_episodes": snap.get("total_episodes", 0),
         "current_q_values": snap.get("current_q_values", {}),
-        "training_loss_history": [],
+        "training_loss_history": _read_json("training_loss.json", []),
         "arbitration_mode": snap.get("arbitration_mode", "hybrid"),
     }
 

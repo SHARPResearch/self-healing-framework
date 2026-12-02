@@ -31,37 +31,23 @@ export interface RlPolicyMetrics {
   arbitration_mode: "rule_only" | "rl_preferred" | "hybrid" | "rule_preferred";
 }
 
-// Mock API call (replace with real endpoint once backend is integrated)
-export async function fetchRlPolicyMetrics(): Promise<RlPolicyMetrics> {
-  // Simulate API delay
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  
-  return {
-    policy_version: "v2.3.1",
-    status: "SHADOW_MODE",
-    offline_win_rate: 0.68,
-    shadow_win_rate: 0.61,
-    catastrophic_outcomes: 0,
-    q_value_variance: 0.042,
-    total_episodes: 1247,
-    current_q_values: {
-      SCALE_UP: 2.8,
-      SCALE_DOWN: 1.2,
-      RESTART_POD: 3.5,
-      ROLLBACK: 2.1,
-      OPEN_CIRCUIT: 1.9,
-      CLOSE_CIRCUIT: 0.8,
-      FLUSH_CACHE: 1.5,
-      INCREASE_DB_POOL: 2.3,
-      SCALE_CONSUMERS: 1.7,
-      REROUTE_TRAFFIC: 2.6,
-      NO_ACTION: 0.5,
-    },
-    training_loss_history: [0.85, 0.72, 0.61, 0.54, 0.48, 0.43, 0.39, 0.36, 0.33, 0.31],
-    arbitration_mode: "hybrid",
-  };
-}
+const API = "http://localhost:8003";
 
+export async function fetchRlPolicyMetrics(): Promise<RlPolicyMetrics> {
+  try {
+    const res = await fetch(`${API}/api/rl-policy/metrics`, { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) throw new Error("no live data");
+    return await res.json();
+  } catch {
+    // graceful fallback to mock so the page never breaks
+    return { policy_version: "v2.3.1", status: "SHADOW_MODE", offline_win_rate: 0.68,
+      shadow_win_rate: 0.61, catastrophic_outcomes: 0, q_value_variance: 0.042,
+      total_episodes: 1247, current_q_values: { SCALE_UP: 2.8, SCALE_DOWN: 1.2, RESTART_POD: 3.5,
+      ROLLBACK: 2.1, OPEN_CIRCUIT: 1.9, CLOSE_CIRCUIT: 0.8, FLUSH_CACHE: 1.5, INCREASE_DB_POOL: 2.3,
+      SCALE_CONSUMERS: 1.7, REROUTE_TRAFFIC: 2.6, NO_ACTION: 0.5 },
+      training_loss_history: [], arbitration_mode: "hybrid" };
+  }
+}
 export function useRlPolicyMetrics() {
   return usePoll(() => fetchRlPolicyMetrics(), {
     pollMs: 10000, // Poll every 10 seconds

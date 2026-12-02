@@ -39,7 +39,11 @@ export async function fetchRlPolicyMetrics(): Promise<RlPolicyMetrics> {
     if (!res.ok) throw new Error("no live data");
     const data = await res.json();
     if (data.error) throw new Error(data.error);
-    return data;
+    // Fetch training loss separately
+    const lossRes = await fetch(`${API}/api/rl-policy/training-loss`, { signal: AbortSignal.timeout(3000) });
+    const lossHistory = lossRes.ok ? await lossRes.json() : [];
+
+    return { ...data, training_loss_history: lossHistory };
   } catch {
     return { policy_version: "v2.3.1", status: "SHADOW_MODE", offline_win_rate: 0.68,
       shadow_win_rate: 0.61, catastrophic_outcomes: 0, q_value_variance: 0.042,

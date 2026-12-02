@@ -7,7 +7,7 @@ import asyncpg
 import json
 import logging
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 from app.config import settings
 
 log = logging.getLogger(__name__)

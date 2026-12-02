@@ -30,7 +30,7 @@ def main():
     assembler = StateAssembler() 
     policy_net = DuelingDQN(state_dim=55, action_dim=11)
     # Low epsilon for live inference (mostly exploits learned knowledge)
-    action_selector = ActionSelector(policy_net, epsilon_start=0.1, epsilon_end=0.05)
+    action_selector = ActionSelector(policy_net, epsilon_start=0.5, epsilon_end=0.3)
     arbitrator = HybridArbitrator(mode=ArbitrationMode.HYBRID)
     trace_logger = ArbitrationTraceLogger(log_dir="outputs")
     

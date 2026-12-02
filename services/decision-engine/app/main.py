@@ -77,9 +77,15 @@ async def lifespan(app: FastAPI):
     await timescale_store.connect()
 
     log.info("Connecting to Neo4j Aura")
-    await neo4j_store.connect()
+    try:
+        await neo4j_store.connect()
+    except Exception as e:
+        log.warning("Neo4j unavailable (%s) — dependency graph will be empty", e)
 
-    await run_migrations()
+    try:
+        await run_migrations()
+    except Exception as e:
+        log.warning("Migrations failed (%s) — some tables may be missing", e)
 
     # ★ Runtime settings — load DB overrides BEFORE any job is scheduled so
     #   the first job registration uses the operator's values, not env defaults.
@@ -104,24 +110,27 @@ async def lifespan(app: FastAPI):
     # Push topology to Neo4j so Aura is populated
     from app.core.graph_store import GraphStore
     snapshot = GraphStore().snapshot()
-    await neo4j_store.upsert_graph(
-        nodes=[
-            {
-                "id": n.id, "name": n.name, "namespace": n.namespace,
-                "criticality": n.criticality, "health": n.health,
-            }
-            for n in snapshot.nodes
-        ],
-        edges=[
-            {
-                "source": e.source, "target": e.target,
-                "strength": e.strength, "protocol": e.protocol,
-            }
-            for e in snapshot.edges
-        ],
-    )
-    log.info("Topology pushed to Neo4j (%d nodes, %d edges)",
-             len(snapshot.nodes), len(snapshot.edges))
+    try:
+        await neo4j_store.upsert_graph(
+            nodes=[
+                {
+                    "id": n.id, "name": n.name, "namespace": n.namespace,
+                    "criticality": n.criticality, "health": n.health,
+                }
+                for n in snapshot.nodes
+            ],
+            edges=[
+                {
+                    "source": e.source, "target": e.target,
+                    "strength": e.strength, "protocol": e.protocol,
+                }
+                for e in snapshot.edges
+            ],
+        )
+        log.info("Topology pushed to Neo4j (%d nodes, %d edges)",
+                 len(snapshot.nodes), len(snapshot.edges))
+    except Exception as e:
+        log.warning("Could not push topology to Neo4j (%s) — graph page will be empty", e)
 
     executor_mod.executor = get_executor()
     log.info(
@@ -130,7 +139,6 @@ async def lifespan(app: FastAPI):
         getattr(settings, "KUBERNETES_DRY_RUN", True),
     )
 
-
     scheduler.start()
     start_topology_refresh(scheduler)
     start_telemetry_puller(scheduler)
@@ -138,13 +146,13 @@ async def lifespan(app: FastAPI):
     start_decision_pipeline(scheduler)
     start_escalation_worker(scheduler)
     start_shadow_observer(scheduler)
-    
+
     # Let runtime settings reschedule these jobs when intervals change live.
     runtime_settings.bind_scheduler(scheduler)
-    
-    await resume_pending_snapshots(scheduler)   
+
+    await resume_pending_snapshots(scheduler)
     await pull_once()
-    
+
     log.info("✅ Decision Engine startup complete")
 
     if settings.OPEN_DOCS:
@@ -160,8 +168,10 @@ async def lifespan(app: FastAPI):
     scheduler.shutdown(wait=False)
     await postgres_store.close()
     await timescale_store.close()
-    await neo4j_store.close()
-
+    try:
+        await neo4j_store.close()
+    except Exception:
+        pass
 
 app = FastAPI(
     title="Decision Engine — Cloud (Neon + Tiger + Aura)",

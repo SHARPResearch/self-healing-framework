@@ -26,22 +26,22 @@ class StateAssembler:
             events = fetch_anomaly_events(limit=100)
             event = next((e for e in events if e['id'] == anomaly_id), None)
             if not event:
-                log.warning(f"Anomaly {anomaly_id} not found. Returning zero vector.")
                 return np.zeros(6)
                 
             severity_map = {"low": 0.25, "medium": 0.5, "high": 0.75, "critical": 1.0}
             severity_val = severity_map.get(str(event.get('severity', 'low')).lower(), 0.5)
             
+            # FIX: Use 'or 0.0' to safely handle None values from the live API
             return np.array([
-                float(event.get('anomaly_score', 0.0)),
+                float(event.get('anomaly_score') or 0.0),
                 severity_val,
-                float(event.get('deviation_sigma', 0.0)),
-                float(event.get('confidence', 0.0)),
+                float(event.get('deviation_sigma') or 0.0),
+                float(event.get('confidence') or 0.0),
                 1.0 if event.get('model_version') else 0.0,
                 1.0 
             ])
         except Exception as e:
-            log.error(f"Failed to fetch anomaly features for {anomaly_id}: {e}")
+            # log.error(f"Failed to fetch anomaly features for {anomaly_id}: {e}") # Optional: comment this out to keep logs clean
             return np.zeros(6)
 
     def _get_gcn_embedding(self, service_id: str) -> np.ndarray:

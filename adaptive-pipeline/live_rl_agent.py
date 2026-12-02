@@ -2,6 +2,7 @@
 live_rl_agent.py
 The "Live Brain" for Component 3, connected to the live SHARP APIs.
 """
+
 import os
 import time
 import logging
@@ -13,6 +14,8 @@ from app.policy_metrics_logger import PolicyMetricsLogger
 load_dotenv()
 
 # Import your Component 3 modules
+from app.training_manager import TrainingManager
+from app.dueling_dqn import RecoveryAction
 from app.arbitration_trace_logger import ArbitrationTraceLogger
 from app.state_assembler import StateAssembler
 from app.dueling_dqn import DuelingDQN, ACTION_SPACE
@@ -31,6 +34,7 @@ def main():
     # Initialize Component 3 modules
     assembler = StateAssembler() 
     policy_net = DuelingDQN(state_dim=55, action_dim=11)
+    policy_net = training_manager.get_policy_net()
     # Low epsilon for live inference (mostly exploits learned knowledge)
     action_selector = ActionSelector(policy_net, epsilon_start=0.5, epsilon_end=0.3)
     arbitrator = HybridArbitrator(mode=ArbitrationMode.HYBRID)
@@ -83,6 +87,13 @@ def main():
                 # 3. Assemble the 55-dim State Vector (Your Novelty!)
                 log.info("🧠 Assembling 55-dim state vector (Anomaly + GCN + Telemetry)...")
                 state_vector = assembler.assemble(service_id=service_id, anomaly_id=anomaly_id)
+                                # 3.5. Get RL Engine Recommendation
+                rl_action_enum = action_selector.select_action(state_vector)
+                rl_action = rl_action_enum.value
+                
+                # Record this action for future training evaluation
+                score_before = float(anomaly.get('anomaly_score', 0.5))
+                training_manager.record_action(service_id, state_vector, rl_action_enum, score_before)
 
                                 # Real Q-value snapshot from the live policy network
                 with torch.no_grad():
@@ -145,6 +156,9 @@ def main():
                     # log.info(f"Execution Response: {exec_resp.status_code}")
                 
                 processed_anomaly_ids.add(anomaly_id)
+
+                            # 7. Evaluate past actions and train the brain
+            training_manager.evaluate_and_learn(anomalies)
                 
         except requests.exceptions.RequestException as e:
             log.warning(f"API Connection issue (is the service running?): {e}")

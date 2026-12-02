@@ -149,6 +149,18 @@ def get_ablation():
     return reports[-1] if reports else {"error": "run run_evaluation.py first"}
 
 
+# ── 5. Training Loss History ───────────────────────────────────
+@app.get("/api/rl-policy/training-loss")
+def get_training_loss():
+    p = os.path.join(OUT, "training_loss.json")
+    if not os.path.exists(p):
+        return []
+    try:
+        with open(p) as f:
+            return json.load(f)
+    except json.JSONDecodeError:
+        return []
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8003)

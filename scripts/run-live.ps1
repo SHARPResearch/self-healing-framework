@@ -74,6 +74,7 @@ param(
   [string]$MinikubeProfile = "sharp",
   [int]$C1Port = 8002,
   [int]$C2Port = 8000,
+  [int]$C3Port = 8003,
   [int]$WebPort = 5173
 )
 
@@ -138,7 +139,7 @@ if (-not $NoWeb -and -not $C1Only) {
 }
 
 # -- ports check (auto-kill stale listeners unless -NoKill) -----------
-$targetPorts = @($C1Port, $C2Port) + $(if ($NoWeb -or $C1Only) { @() } else { @($WebPort) })
+$targetPorts = @($C1Port, $C2Port, $C3Port) + $(if ($NoWeb -or $C1Only) { @() } else { @($WebPort) })
 
 foreach ($p in $targetPorts) {
   $busy = Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue
@@ -512,6 +513,44 @@ if (Wait-Http "http://localhost:$C2Port/health" 90) {
   Write-Warn2 "Component 2 did not answer yet - check $logDir\C2.log and C2.err.log"
 }
 
+# -- Component 3: Adaptive Learning Decision Engine -------------------
+$c3Dir = Join-Path $root "adaptive-pipeline"
+if (Test-Path $c3Dir) {
+  Write-Step "Starting Component 3 (Adaptive Learning Decision Engine)"
+  
+  # Check if required Python packages are installed
+  $python = Resolve-Exe "python"
+  if ($python) {
+    $torchCheck = & $python -c "import torch" 2>&1
+    if ($LASTEXITCODE -ne 0) {
+      Write-Warn2 "Component 3 requires PyTorch. Run: cd adaptive-pipeline && pip install torch fastapi uvicorn requests python-dotenv numpy scipy"
+    }
+  }
+  
+  # Start Trace Server (Port 8003)
+  Start-Svc -Name "C3_TRACE" -Dir $c3Dir -Exe $python `
+    -ArgList @("trace_server.py") `
+    -EnvVars @{}
+  
+  if (Wait-Http "http://localhost:$C3Port/api/health" 30) {
+    Write-Ok "Component 3 Trace Server healthy: http://localhost:$C3Port/api/health"
+  } else {
+    Write-Warn2 "Component 3 Trace Server did not answer yet - check $logDir\C3_TRACE.log"
+  }
+  
+  # Start Live RL Agent
+  Start-Svc -Name "C3_AGENT" -Dir $c3Dir -Exe $python `
+    -ArgList @("live_rl_agent.py") `
+    -EnvVars @{
+      DECISION_ENGINE_URL = "http://localhost:$C2Port"
+      ML_BACKEND_URL      = "http://localhost:$C1Port"
+    }
+  
+  Write-Ok "Component 3 Live RL Agent started (training loop active)"
+} else {
+  Write-Warn2 "adaptive-pipeline folder not found - skipping Component 3"
+}
+
 if (-not $NoWeb) {
   Write-Step "Starting dashboard (frontend)"
   $pnpmPath = Resolve-Exe "pnpm"
@@ -524,7 +563,7 @@ if (-not $NoWeb) {
 Open-Url "http://localhost:$C1Port/docs" "C1 docs"
 Open-Url "http://localhost:$C2Port/docs" "C2 docs"
 Open-Url "http://localhost:9090" "Prometheus"
-
+Open-Url "http://localhost:$WebPort/rl-policy" "Component 3 RL Policy Dashboard"
 if ($Showcase) { Show-ResearchShowcase }
 
 # -- tail -------------------------------------------------------------
@@ -533,13 +572,14 @@ Write-Host "===============================================================" -Fo
 Write-Host " C1  http://localhost:$C1Port/docs   (anomaly + model lifecycle)" -ForegroundColor Cyan
 Write-Host " C2  http://localhost:$C2Port/docs   (decisions + escalations)"  -ForegroundColor Cyan
 if (-not $NoWeb) { Write-Host " WEB http://localhost:$WebPort        (dashboard)" -ForegroundColor Cyan }
+if (-not $NoWeb) { Write-Host " C3  http://localhost:$WebPort/rl-policy (Component 3 - RL Policy Dashboard)" -ForegroundColor Yellow }
 Write-Host " Execution mode: $(if ($Live) { 'LIVE - actions hit the cluster' } else { 'DRY RUN - actions recorded only' })" -ForegroundColor Yellow
 Write-Host "  Prometheus  http://localhost:9090" -ForegroundColor Cyan
 Write-Host "              (metrics + PromQL queries)" -ForegroundColor DarkGray
 Write-Host " Press Ctrl+C to stop everything." -ForegroundColor DarkGray
 Write-Host "===============================================================" -ForegroundColor DarkGray
 
-$colors = @{ C1 = "Magenta"; C2 = "Cyan"; WEB = "Green" }
+$colors = @{ C1 = "Magenta"; C2 = "Cyan"; WEB = "Green"; C3_TRACE = "Yellow"; C3_AGENT = "DarkYellow" }
 
 function Read-New([string]$path, [ref]$offset, [string]$tag, [string]$colour) {
   if (-not (Test-Path $path)) { return }

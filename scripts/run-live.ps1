@@ -514,7 +514,7 @@ if (Wait-Http "http://localhost:$C2Port/health" 90) {
 }
 
 # -- Component 3: Adaptive Learning Decision Engine -------------------
-$c3Dir = Join-Path $root "adaptive-pipeline"
+$c3Dir = Join-Path $root "services\adaptive-pipeline"
 if (Test-Path $c3Dir) {
   Write-Step "Starting Component 3 (Adaptive Learning Decision Engine)"
   

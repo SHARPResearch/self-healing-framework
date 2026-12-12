@@ -59,7 +59,7 @@ class GCNEmbedder:
         rel_path = topology_path or settings.topology_path
 
         # 2. repo root = two folders up from this file (adaptive-pipeline/app -> repo root)
-        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
         full_path = os.path.join(repo_root, rel_path.replace('/', os.sep))
 
         if not os.path.exists(full_path):

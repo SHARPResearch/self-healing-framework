@@ -46,6 +46,48 @@ services:
         value: "3"
 
   - type: web
+    name: sharp-decision-engine
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./services/decision-engine/Dockerfile
+    dockerContext: ./services/decision-engine
+    healthCheckPath: /health
+    envVars:
+      - key: ANOMALY_DB_URL          # Neon/Postgres URL (required)
+        sync: false
+      - key: TELEMETRY_DB_URL        # Tiger TimescaleDB URL (required)
+        sync: false
+      - key: NEO4J_URI
+        sync: false
+      - key: NEO4J_USER
+        sync: false
+      - key: NEO4J_PASSWORD
+        sync: false
+      - key: NEO4J_DATABASE
+        value: neo4j
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: sharp-redis, property: connectionString }
+      - key: COMPONENT1_URL          # https://<sharp-ml-backend's URL>
+        sync: false
+      - key: COMPONENT1_SERVICE_TOKEN # optional Bearer token if C1 AUTH_MODE=jwt
+        sync: false
+      - key: OPEN_DOCS
+        value: "0"
+      - key: KUBERNETES_DRY_RUN
+        value: "1"
+      - key: NOTIFY_ENABLED
+        value: "0"
+      - key: DECISION_WORKERS
+        value: "2"
+      - key: DECISION_QUEUE_MAXSIZE
+        value: "200"
+      - key: DECISION_SHARD_COUNT
+        value: "1"
+      - key: DECISION_SHARD_ID
+        value: "0"
+
+  - type: web
     name: sharp-web
     runtime: docker
     plan: free
@@ -59,6 +101,8 @@ services:
       - key: DATABASE_URL
         fromDatabase: { name: sharp-db, property: connectionString }
       - key: ML_BACKEND_URL          # https://<sharp-ml-backend's URL>
+        sync: false
+      - key: DECISION_ENGINE_URL     # https://<sharp-decision-engine's URL>
         sync: false
       - key: RESEND_API_KEY          # optional: send invitation and reset emails (Resend free tier)
         sync: false

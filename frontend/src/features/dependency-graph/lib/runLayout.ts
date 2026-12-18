@@ -1,5 +1,6 @@
 import {
   forceCenter,
+  forceCollide,
   forceLink,
   forceManyBody,
   forceSimulation,
@@ -18,6 +19,10 @@ interface SimLink {
   source: string | SimNode;
   target: string | SimNode;
 }
+
+const BASE_RADIUS = 28;
+const radiusFor = (criticality?: number) =>
+  BASE_RADIUS + Math.round((criticality ?? 0.6) * 10);
 
 /**
  * Runs the force simulation headless and returns settled positions.
@@ -50,16 +55,20 @@ export function runLayout(
       "link",
       forceLink<SimNode, SimLink>(simLinks)
         .id((d) => d.serviceId)
-        .distance(220) // ← was 150
-        .strength(0.35),
+        .distance(190)
+        .strength(0.45),
     )
-    .force("charge", forceManyBody().strength(-2200)) // ← was -900
+    .force("charge", forceManyBody().strength(-1400))
+    .force(
+      "collide",
+      forceCollide<SimNode>().radius((d) => radiusFor(d.criticality) + 58).strength(1),
+    )
     .force("center", forceCenter(width / 2, height / 2))
     .stop();
 
-  for (let i = 0; i < 400; i += 1) simulation.tick();
+  for (let i = 0; i < 500; i += 1) simulation.tick();
 
-  const padding = 48;
+  const padding = 72;
   const positioned: PositionedNode[] = simNodes.map((n) => ({
     serviceId: n.serviceId,
     displayName: n.displayName,
@@ -71,10 +80,42 @@ export function runLayout(
     runtime: n.runtime,
     version: n.version,
     criticality: n.criticality,
-    // Clamp so nodes near the edge are never clipped by the viewport.
+    // Clamp so nodes/labels near the edge are not clipped.
     x: Math.max(padding, Math.min(width - padding, n.x ?? width / 2)),
     y: Math.max(padding, Math.min(height - padding, n.y ?? height / 2)),
   }));
+
+  // Final pass: resolve any remaining overlaps after clamping (keeps "balls" apart).
+  for (let iter = 0; iter < 6; iter += 1) {
+    for (let i = 0; i < positioned.length; i += 1) {
+      for (let j = i + 1; j < positioned.length; j += 1) {
+        const a = positioned[i];
+        const b = positioned[j];
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let dist = Math.hypot(dx, dy);
+        if (dist === 0) {
+          dx = (i % 2 === 0 ? 1 : -1) * 0.1;
+          dy = (j % 2 === 0 ? -1 : 1) * 0.1;
+          dist = Math.hypot(dx, dy);
+        }
+        const minDist = radiusFor(a.criticality) + radiusFor(b.criticality) + 72;
+        if (dist < minDist) {
+          const push = (minDist - dist) / 2;
+          const ux = dx / dist;
+          const uy = dy / dist;
+          a.x -= ux * push;
+          a.y -= uy * push;
+          b.x += ux * push;
+          b.y += uy * push;
+          a.x = Math.max(padding, Math.min(width - padding, a.x));
+          a.y = Math.max(padding, Math.min(height - padding, a.y));
+          b.x = Math.max(padding, Math.min(width - padding, b.x));
+          b.y = Math.max(padding, Math.min(height - padding, b.y));
+        }
+      }
+    }
+  }
 
   const byId = new Map(positioned.map((n) => [n.serviceId, n]));
 

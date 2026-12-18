@@ -150,6 +150,8 @@ async def pull_once() -> None:
         return
 
     base = (getattr(settings, "COMPONENT1_URL", "") or "http://localhost:8002").rstrip("/")
+    from app.integration.component1 import auth_headers
+
     async with httpx.AsyncClient(timeout=5.0) as client:
         for sid in service_ids:
             entry = _catalog_entry(sid)
@@ -157,6 +159,7 @@ async def pull_once() -> None:
                 response = await client.get(
                     f"{base}/api/services/{sid}/metrics",
                     params={"limit": 200},
+                    headers=auth_headers(),
                 )
                 if response.status_code != 200:
                     log.warning("C1 metrics for %s returned HTTP %s", sid, response.status_code)

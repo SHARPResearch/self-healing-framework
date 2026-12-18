@@ -1,0 +1,12 @@
+﻿# decision-engine
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+tests/
+docs/diagrams/
+service-b-orders/
+.git/

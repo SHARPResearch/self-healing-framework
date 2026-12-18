@@ -34,7 +34,7 @@ CREATE INDEX IF NOT EXISTS idx_anom_status
 
 
 TIMESCALE_SCHEMA = """
--- Infra snapshots ────────────────────────────────────────────────
+-- Infra snapshots -------------------------------------------------
 CREATE TABLE IF NOT EXISTS infra_snapshots (
     anomaly_id      TEXT NOT NULL,
     time            TIMESTAMPTZ NOT NULL,
@@ -90,7 +90,7 @@ CREATE INDEX IF NOT EXISTS idx_infra_anomaly
     ON infra_snapshots (anomaly_id, time);
 
 
--- App snapshots ──────────────────────────────────────────────────
+-- App snapshots -------------------------------------------------
 CREATE TABLE IF NOT EXISTS app_snapshots (
     anomaly_id      TEXT NOT NULL,
     time            TIMESTAMPTZ NOT NULL,
@@ -140,9 +140,9 @@ CREATE INDEX IF NOT EXISTS idx_app_anomaly
 """
 
 
-# ─────────────────────────────────────────────────────────────────────
-# BATCH 1 — RULES (Component 2 Rule Engine)
-# ─────────────────────────────────────────────────────────────────────
+# -
+# BATCH 1 - RULES (Component 2 Rule Engine)
+# -
 RULES_DDL = """
 CREATE TABLE IF NOT EXISTS rules (
     id             TEXT PRIMARY KEY,
@@ -162,13 +162,13 @@ CREATE INDEX IF NOT EXISTS idx_rules_enabled_priority
     ON rules (enabled, priority DESC);
 """
 
-# ─────────────────────────────────────────────────────────────────────
-# BATCH 2 — HYBRID RULE MANAGEMENT
+# -
+# BATCH 2 - HYBRID RULE MANAGEMENT
 #   * ownership / lifecycle columns on `rules`
-#   * rule_audit — every write to a rule leaves a trace
+#   * rule_audit - every write to a rule leaves a trace
 # All statements are idempotent (ADD COLUMN IF NOT EXISTS / CREATE ... IF
 # NOT EXISTS) so this is safe to run on every boot against an existing DB.
-# ─────────────────────────────────────────────────────────────────────
+# -
 RULES_HYBRID_DDL = """
 ALTER TABLE rules ADD COLUMN IF NOT EXISTS is_default     BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE rules ADD COLUMN IF NOT EXISTS is_template    BOOLEAN NOT NULL DEFAULT FALSE;
@@ -224,10 +224,10 @@ CREATE INDEX IF NOT EXISTS idx_rule_audit_rule
 """
 
 
-# ─────────────────────────────────────────────────────────────────────
-# BATCH 1 — Placeholders for later batches (schemas created now,
+# -
+# BATCH 1 - Placeholders for later batches (schemas created now,
 #           code that uses them lands in Batch 2/3/4).
-# ─────────────────────────────────────────────────────────────────────
+# -
 DECISION_LOG_DDL = """
 CREATE TABLE IF NOT EXISTS decision_log (
     id                TEXT PRIMARY KEY,           -- DEC-{ulid}
@@ -263,7 +263,7 @@ CREATE INDEX IF NOT EXISTS idx_decision_log_outcome  ON decision_log (policy_out
 SHADOW_RECORDS_DDL = """
 CREATE TABLE IF NOT EXISTS shadow_records (
     id                 TEXT PRIMARY KEY,          -- SHD-{ulid}
-    decision_id        TEXT NOT NULL,             -- FK by convention → decision_log.id
+    decision_id        TEXT NOT NULL,             -- FK by convention - decision_log.id
     anomaly_id         TEXT NOT NULL,
     service_id         TEXT NOT NULL,
 
@@ -292,7 +292,7 @@ CREATE TABLE IF NOT EXISTS escalations (
     service_id      TEXT NOT NULL,
 
     status          TEXT NOT NULL DEFAULT 'PENDING',  -- PENDING / AWAITING_HUMAN / RESOLVED / FAILED
-    attempt         INT NOT NULL DEFAULT 0,           -- 0 → not sent; 1,2,3 → attempts
+    attempt         INT NOT NULL DEFAULT 0,           -- 0 - not sent; 1,2,3 - attempts
     max_attempts    INT NOT NULL DEFAULT 3,
 
     notifications   JSONB NOT NULL DEFAULT '[]'::jsonb, -- [{attempt, sent_at, message_id}]
@@ -334,9 +334,9 @@ CREATE INDEX IF NOT EXISTS idx_in_flight_service
     ON in_flight_actions (service_id, expires_at DESC);
 """
 
-# ─────────────────────────────────────────────────────────────────────
-# INCIDENT LIFECYCLE — one row per service, tracks current incident
-# ─────────────────────────────────────────────────────────────────────
+# -
+# INCIDENT LIFECYCLE - one row per service, tracks current incident
+# -
 INCIDENT_STATE_DDL = """
 CREATE TABLE IF NOT EXISTS incident_state (
     service_id       TEXT PRIMARY KEY,
@@ -367,11 +367,11 @@ CREATE INDEX IF NOT EXISTS idx_escalations_next
     WHERE status IN ('PENDING', 'AWAITING_HUMAN');
 """
 
-# ─────────────────────────────────────────────────────────────────────
+# -
 # Register all new DDL in the list that run_migrations() iterates.
 # If your existing schemas.py has a list like `ALL_DDL = [...]`, append
 # these. If it uses a function, call these from there.
-# ─────────────────────────────────────────────────────────────────────
+# -
 BATCH1_DDL = [
     RULES_DDL,
     DECISION_LOG_DDL,
@@ -383,10 +383,10 @@ BATCH1_DDL = [
     ESCALATIONS_ALTER_DDL      
 ]
 
-# ─────────────────────────────────────────────────────────────────────
-# BATCH 2 — Hybrid Rule Management. Runs AFTER Batch 1 so RULES_DDL has
+# -
+# BATCH 2 - Hybrid Rule Management. Runs AFTER Batch 1 so RULES_DDL has
 # already created the base table.
-# ─────────────────────────────────────────────────────────────────────
+# -
 BATCH2_DDL = [
     RULES_HYBRID_DDL,
     RULE_AUDIT_DDL,
@@ -394,16 +394,16 @@ BATCH2_DDL = [
 ]
 
 
-# ─────────────────────────────────────────────────────────────────────
-# BATCH 3 — Runtime-editable engine settings + notification log
-#   * engine_settings — one row per tunable knob (key/value). Values can
+# -
+# BATCH 3 - Runtime-editable engine settings + notification log
+#   * engine_settings - one row per tunable knob (key/value). Values can
 #     be changed at runtime by an end user; a DB row overrides the .env
-#     default. Missing rows → the coded/env default is used.
-#   * settings_audit — every settings write leaves a trace.
-#   * notifications   — every email the engine attempts to send is logged
+#     default. Missing rows - the coded/env default is used.
+#   * settings_audit - every settings write leaves a trace.
+#   * notifications   - every email the engine attempts to send is logged
 #     here (single source of truth for "what was the user told?").
 # All statements are idempotent so this is safe on every boot.
-# ─────────────────────────────────────────────────────────────────────
+# -
 SETTINGS_DDL = """
 CREATE TABLE IF NOT EXISTS engine_settings (
     key         TEXT PRIMARY KEY,
@@ -490,14 +490,52 @@ CREATE INDEX IF NOT EXISTS idx_execution_log_service
     ON execution_log (service_id, executed_at DESC);
 """
 
-# ─────────────────────────────────────────────────────────────────────
-# BATCH 3 — Runtime engine settings + notifications. Runs after Batch 2.
-# ─────────────────────────────────────────────────────────────────────
+DECISION_VERIFICATIONS_DDL = """
+CREATE TABLE IF NOT EXISTS decision_verifications (
+    id              BIGSERIAL PRIMARY KEY,
+    decision_id     TEXT NOT NULL,
+    anomaly_id      TEXT NOT NULL,
+    service_id      TEXT NOT NULL,
+    action          TEXT NOT NULL,
+    status          TEXT NOT NULL,          -- PENDING / IMPROVED / NO_IMPROVEMENT / WORSENED / ERROR
+    observed_score  DOUBLE PRECISION,
+    previous_score  DOUBLE PRECISION,
+    note            TEXT,
+    detail          JSONB NOT NULL DEFAULT '{}'::jsonb,
+    checked_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_decision_verifications_decision
+    ON decision_verifications (decision_id, checked_at DESC);
+"""
+
+COMPENSATION_LOG_DDL = """
+CREATE TABLE IF NOT EXISTS compensation_log (
+    id                  BIGSERIAL PRIMARY KEY,
+    decision_id         TEXT NOT NULL,
+    anomaly_id          TEXT,
+    service_id          TEXT NOT NULL,
+    original_action     TEXT NOT NULL,
+    compensation_action TEXT NOT NULL,
+    reason              TEXT,
+    actor               TEXT NOT NULL DEFAULT 'system',
+    status              TEXT NOT NULL,      -- SUCCESS / FAILED / SKIPPED / DRY_RUN
+    detail              JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_compensation_log_decision
+    ON compensation_log (decision_id, created_at DESC);
+"""
+
+# -
+# BATCH 3 - Runtime engine settings + notifications. Runs after Batch 2.
+# -
 BATCH3_DDL = [
     SETTINGS_DDL,
     SETTINGS_AUDIT_DDL,
     NOTIFICATIONS_DDL,
-    COOLDOWNS_DDL,             
-    IDEMPOTENCY_KEYS_DDL,  
-    EXECUTION_LOG_DDL,             
+    COOLDOWNS_DDL,
+    IDEMPOTENCY_KEYS_DDL,
+    EXECUTION_LOG_DDL,
+    DECISION_VERIFICATIONS_DDL,
+    COMPENSATION_LOG_DDL,
 ]

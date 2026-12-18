@@ -259,7 +259,19 @@ mirrors the graph to Neo4j, and starts the ingestion jobs. A successful
 startup ends with `Decision Engine startup complete`.
 
 The API is available at `http://localhost:8000`. Interactive OpenAPI
-documentation is at `http://localhost:8000/docs`.
+documentation is at `http://localhost:8000/docs` (disable with `OPEN_DOCS=0` in production).
+
+## Render deployment (C2)
+
+`render.yaml` includes `sharp-decision-engine` (Docker, health `/health`). Use **live DBs** (Render cannot host Timescale/Neo4j):
+- `ANOMALY_DB_URL` = Neon/Postgres
+- `TELEMETRY_DB_URL` = Tiger Cloud TimescaleDB (required for hypertables/snapshots)
+- `NEO4J_URI/USER/PASSWORD/DATABASE` = Neo4j Aura
+- `REDIS_URL` = Render Key Value / Redis (guardrails + scalability metadata)
+- `COMPONENT1_URL` = C1 Render URL; `COMPONENT1_SERVICE_TOKEN` if C1 uses JWT
+- Recommended production flags: `OPEN_DOCS=0`, `KUBERNETES_DRY_RUN=1`, `NOTIFY_ENABLED=0` (until SMTP configured)
+
+`services/auth` can same-origin proxy C2 API prefixes when `DECISION_ENGINE_URL` is set.
 
 ---
 
@@ -463,6 +475,25 @@ foreign key to Neon — the association is by convention.
 ```
 
 ---
+
+## Rollback and error handling (new)
+
+- **Decision-generation errors** are persisted as `ERROR`/`NOOP` decision rows (`policy_reason` contains stage/error) so failed evaluations are auditable (no silent drop).
+- **Execution audit**: every executor result is stored in `execution_log`; manual/auto compensations are stored in `compensation_log`.
+- **Automatic compensation**: if a reversible action fails (`SCALE_UP/DOWN`, `OPEN/CLOSE_CIRCUIT`), the pipeline executes one inverse compensation and records it.
+- **Post-execution verification**: after a successful action, C2 waits `DECISION_VERIFY_DELAY_SEC` (default 120s), re-reads C1 service state, stores `decision_verifications`, and compensates on `WORSENED`/`NO_IMPROVEMENT`.
+- **Manual rollback (wrong decision)**:
+  - `GET /api/decisions/{decision_id}/rollback-preview` - shows inverse action + verification/compensation history.
+  - `POST /api/decisions/{decision_id}/rollback?reason=...` - executes inverse action (idempotent if already compensated) and records compensation.
+- **Guardrails** still apply before auto-exec (cooldown/idempotency/action caps); `KUBERNETES_DRY_RUN=1` keeps execution safe on Render.
+
+## Scalability (Component 2 doc section 7)
+
+- **Async processing (7.3):** bounded in-process `asyncio.Queue` + worker pool (`DECISION_WORKERS`, default 4) decouples anomaly polling from decision processing; queue depth/latency/drop/fail metrics are exposed via pipeline metrics.
+- **Backpressure:** when queue is full, the oldest lower-priority anomaly is dropped (critical/high kept over low/medium); drops are counted.
+- **Sharded/sticky routing (7.2):** anomalies are routed by `service_id` hash to a shard (`DECISION_SHARD_ID` / `DECISION_SHARD_COUNT`) so one service's decisions stay on one worker/shard.
+- **Redis (7.4):** Redis is configured (`REDIS_URL`) and used by guardrails (cooldown/idempotency/action counters). Redis-backed graph cache / distributed queue can be layered on top for multi-replica deployments.
+- **Stateless services:** API/decision workers use Postgres/Timescale/Neo4j/Redis as shared state; keep `DECISION_SHARD_*` consistent per replica.
 
 ## Design notes and future work
 

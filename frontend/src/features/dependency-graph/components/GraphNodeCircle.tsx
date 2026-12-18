@@ -3,7 +3,7 @@ import { useRef } from "react";
 import type { PointerEvent } from "react";
 import type { PositionedNode, ServiceLayer } from "../types";
 
-// ─── Node sizing ───────────────────────────────────────────────────
+// - Node sizing -
 const BASE_RADIUS = 28;
 
 // Bigger nodes for critical services (higher criticality = bigger)
@@ -12,7 +12,7 @@ function radiusFor(criticality: number | undefined): number {
   return BASE_RADIUS + Math.round(c * 10); // 28..38
 }
 
-// ─── Status colors (ring + text) ──────────────────────────────────
+// - Status colors (ring + text) -
 const STATUS_STROKE: Record<Severity, string> = {
   watch: "var(--color-status-watch)",
   warn: "var(--color-status-warn)",
@@ -20,7 +20,7 @@ const STATUS_STROKE: Record<Severity, string> = {
   critical: "var(--color-status-critical)",
 };
 
-// ─── Layer colors (fill) ──────────────────────────────────────────
+// - Layer colors (fill) -
 const LAYER_FILL: Record<ServiceLayer, { accent: string; label: string }> = {
   edge: { accent: "#3b82f6", label: "edge" },
   bff: { accent: "#a855f7", label: "bff" },
@@ -62,7 +62,6 @@ export function GraphNodeCircle({
   const layer = (node.layer ?? "unknown") as ServiceLayer;
   const layerStyle = LAYER_FILL[layer];
 
-  const isCritical = node.status === "critical";
   const isUnhealthy = node.status !== "watch";
   const statusColor = STATUS_STROKE[node.status];
 
@@ -72,21 +71,21 @@ export function GraphNodeCircle({
 
   return (
     <>
-      {/* ── Pulsing glow for unhealthy nodes ─────────────────────── */}
+      {/* subtle status ring (no blur/glow) */}
       {isUnhealthy && (
         <circle
           cx={node.x}
           cy={node.y}
-          r={isCritical ? r + 12 : r + 7}
-          fill={statusColor}
-          filter="url(#node-glow)"
-          opacity={isCritical ? 0.9 : 0.35}
-          className={isCritical ? "animate-pulse-glow" : undefined}
+          r={r + 5}
+          fill="none"
+          stroke={statusColor}
+          strokeWidth={2}
+          opacity={0.35}
           pointerEvents="none"
         />
       )}
 
-      {/* ── Selection halo ───────────────────────────────────────── */}
+      {/* - Selection halo - */}
       {selected && (
         <circle
           cx={node.x}
@@ -147,7 +146,7 @@ export function GraphNodeCircle({
           }
         }}
       >
-        {/* ── Shadow / depth ──────────────────────────────────── */}
+        {/* - Shadow / depth - */}
         <circle
           cx={node.x + 1}
           cy={node.y + 2}
@@ -157,7 +156,7 @@ export function GraphNodeCircle({
           pointerEvents="none"
         />
 
-        {/* ── Main body — filled by severity color ─────────────── */}
+        {/* - Main body - filled by severity color - */}
         <circle
           cx={node.x}
           cy={node.y}
@@ -167,7 +166,7 @@ export function GraphNodeCircle({
           strokeWidth={3}
         />
 
-        {/* ── Status ring around the body ─────────────────────── */}
+        {/* - Status ring around the body - */}
         <circle
           cx={node.x}
           cy={node.y}
@@ -178,7 +177,7 @@ export function GraphNodeCircle({
           opacity={isUnhealthy ? 1 : 0.5}
         />
 
-        {/* ── Short service name (center) ─────────────────────── */}
+        {/* - Short service name (center) - */}
         <text
           x={node.x}
           y={node.y}
@@ -193,7 +192,7 @@ export function GraphNodeCircle({
           {short.slice(0, 8)}
         </text>
 
-        {/* ── Status dot badge (top-right corner) ─────────────── */}
+        {/* - Status dot badge (top-right corner) - */}
         <circle
           cx={node.x + r * 0.72}
           cy={node.y - r * 0.72}
@@ -204,7 +203,7 @@ export function GraphNodeCircle({
           pointerEvents="none"
         />
 
-        {/* ── Version tag (bottom-right corner) ───────────────── */}
+        {/* - Version tag (bottom-right corner) - */}
         {versionTag && (
           <>
             <rect
@@ -234,7 +233,7 @@ export function GraphNodeCircle({
           </>
         )}
 
-        {/* ── Display name BELOW the circle ───────────────────── */}
+        {/* - Display name BELOW the circle - */}
         <text
           x={node.x}
           y={node.y + r + 16}
@@ -247,7 +246,7 @@ export function GraphNodeCircle({
           {node.displayName}
         </text>
 
-        {/* ── Service ID (smaller, under name) ────────────────── */}
+        {/* - Service ID (smaller, under name) - */}
         <text
           x={node.x}
           y={node.y + r + 30}
@@ -260,7 +259,7 @@ export function GraphNodeCircle({
           {node.serviceId}
         </text>
 
-        {/* ── Layer tag (top-left) ────────────────────────────── */}
+        {/* - Layer tag (top-left) - */}
         <rect
           x={node.x - r * 0.95}
           y={node.y - r * 0.95}

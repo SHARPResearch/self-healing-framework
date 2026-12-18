@@ -562,8 +562,9 @@ if (-not $NoWeb) {
 
 Open-Url "http://localhost:$C1Port/docs" "C1 docs"
 Open-Url "http://localhost:$C2Port/docs" "C2 docs"
+Open-Url "http://localhost:$C3Port/docs" "C3 docs"
 Open-Url "http://localhost:9090" "Prometheus"
-Open-Url "http://localhost:$WebPort/rl-policy" "Component 3 RL Policy Dashboard"
+# Open-Url "http://localhost:$WebPort/rl-policy" "Component 3 RL Policy Dashboard"
 if ($Showcase) { Show-ResearchShowcase }
 
 # -- tail -------------------------------------------------------------

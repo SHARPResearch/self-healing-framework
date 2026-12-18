@@ -1152,4 +1152,78 @@ class PostgresStore:
                     limit,
                 )
         return [dict(r) for r in rows]
+
+    async def save_decision_verification(self, payload: dict) -> bool:
+        async with self.pool.acquire() as conn:
+            try:
+                await conn.execute(
+                    """
+                    INSERT INTO decision_verifications (
+                        decision_id, anomaly_id, service_id, action, status,
+                        observed_score, previous_score, note, detail
+                    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb)
+                    """,
+                    payload["decision_id"],
+                    payload["anomaly_id"],
+                    payload["service_id"],
+                    payload["action"],
+                    payload["status"],
+                    payload.get("observed_score"),
+                    payload.get("previous_score"),
+                    payload.get("note"),
+                    _json_safe(payload.get("detail") or {}),
+                )
+                return True
+            except Exception as e:
+                log.exception("save_decision_verification failed: %s", e)
+                return False
+
+    async def list_decision_verifications(self, decision_id: str) -> list[dict]:
+        async with self.pool.acquire() as conn:
+            rows = await conn.fetch(
+                """
+                SELECT * FROM decision_verifications
+                WHERE decision_id = $1
+                ORDER BY checked_at DESC
+                """,
+                decision_id,
+            )
+        return [dict(r) for r in rows]
+
+    async def save_compensation(self, payload: dict) -> bool:
+        async with self.pool.acquire() as conn:
+            try:
+                await conn.execute(
+                    """
+                    INSERT INTO compensation_log (
+                        decision_id, anomaly_id, service_id, original_action,
+                        compensation_action, reason, actor, status, detail
+                    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb)
+                    """,
+                    payload["decision_id"],
+                    payload.get("anomaly_id"),
+                    payload["service_id"],
+                    payload["original_action"],
+                    payload["compensation_action"],
+                    payload.get("reason"),
+                    payload.get("actor", "system"),
+                    payload["status"],
+                    _json_safe(payload.get("detail") or {}),
+                )
+                return True
+            except Exception as e:
+                log.exception("save_compensation failed: %s", e)
+                return False
+
+    async def list_compensations(self, decision_id: str) -> list[dict]:
+        async with self.pool.acquire() as conn:
+            rows = await conn.fetch(
+                """
+                SELECT * FROM compensation_log
+                WHERE decision_id = $1
+                ORDER BY created_at DESC
+                """,
+                decision_id,
+            )
+        return [dict(r) for r in rows]
 postgres_store = PostgresStore()

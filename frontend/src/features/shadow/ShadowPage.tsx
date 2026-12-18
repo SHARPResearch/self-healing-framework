@@ -368,7 +368,7 @@ export function ShadowPage() {
                     <p className="mb-1 text-[9px] font-medium tracking-wider text-muted-foreground uppercase">
                       If the action had run
                     </p>
-                    <pre className="max-h-32 overflow-auto rounded-md bg-muted/40 p-2 font-mono text-[10px] leading-relaxed">
+                    <pre className="max-h-32 overflow-auto scrollbar-slim rounded-md bg-muted/40 p-2 font-mono text-[10px] leading-relaxed">
                       {prettyJson(
                         selected.simulated_outcome ?? {
                           note: "no simulated outcome recorded",
@@ -380,7 +380,7 @@ export function ShadowPage() {
                         <p className="mt-2 mb-1 text-[9px] font-medium tracking-wider text-muted-foreground uppercase">
                           What actually happened
                         </p>
-                        <pre className="max-h-32 overflow-auto rounded-md bg-muted/40 p-2 font-mono text-[10px] leading-relaxed">
+                        <pre className="max-h-32 overflow-auto scrollbar-slim rounded-md bg-muted/40 p-2 font-mono text-[10px] leading-relaxed">
                           {prettyJson(selected.actual_outcome)}
                         </pre>
                       </>

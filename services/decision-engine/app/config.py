@@ -35,6 +35,11 @@ class Settings:
     # ── Decision pipeline ──────────────────────────────────────
     DECISION_POLL_INTERVAL_SEC: int = int(os.getenv("DECISION_POLL_INTERVAL_SEC", "10"))
     DECISION_WINDOW_SEC: int = int(os.getenv("DECISION_WINDOW_SEC", "300"))
+    DECISION_QUEUE_MAXSIZE: int = int(os.getenv("DECISION_QUEUE_MAXSIZE", "200"))
+    DECISION_WORKERS: int = int(os.getenv("DECISION_WORKERS", "4"))
+    DECISION_SHARD_COUNT: int = int(os.getenv("DECISION_SHARD_COUNT", "1"))
+    DECISION_SHARD_ID: int = int(os.getenv("DECISION_SHARD_ID", "0"))
+    DECISION_VERIFY_DELAY_SEC: int = int(os.getenv("DECISION_VERIFY_DELAY_SEC", "120"))
     
     # ── Incident lifecycle ─────────────────────────────────────
     # How long a service must be healthy before its incident is closed.
@@ -48,6 +53,8 @@ class Settings:
     # Read-only. Anomaly signals and model state are pulled from here; when it is
     # unreachable the engine falls back to its local sources instead of stalling.
     COMPONENT1_URL: str = os.getenv("COMPONENT1_URL", "http://localhost:8002")
+    # Optional service-to-service token for C1 deployments that require JWT auth.
+    COMPONENT1_SERVICE_TOKEN: str = os.getenv("COMPONENT1_SERVICE_TOKEN", "")
 
     # ── Developer convenience ──────────────────────────────────────
     # Auto-open the Swagger UI in the default browser when the server
@@ -70,8 +77,8 @@ class Settings:
     NOTIFY_ON_DECISION: bool = os.getenv("NOTIFY_ON_DECISION", "1").lower() not in ("0", "false", "no")
     NOTIFY_ON_EXECUTION: bool = os.getenv("NOTIFY_ON_EXECUTION", "1").lower() not in ("0", "false", "no")
 
-    # ── Redis (optional — guardrails cache) ────────────────────
-    # If empty, the guardrails fall back to an in-memory store.
+    # ── Redis (optional — guardrails cache + scalability cache/queue metadata) ──
+    # If empty, the guardrails fall back to an in-memory store and graph cache is local-only.
     # Local: redis://localhost:6379/0
     # Cloud: rediss://default:PASSWORD@HOST:PORT
     REDIS_URL: str = os.getenv("REDIS_URL", "")

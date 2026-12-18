@@ -56,7 +56,7 @@ export function ListTable<T>({
 
   return (
     <div
-      className={cn("overflow-auto rounded-lg border border-border/60", maxHeight)}
+      className={cn("overflow-auto scrollbar-slim rounded-lg border border-border/60")}
       style={maxHeight ? { maxHeight } : undefined}
     >
       <table className="w-full text-sm">

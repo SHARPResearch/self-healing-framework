@@ -334,15 +334,6 @@ export function DependencyGraphCanvas({
             className="touch-none"
           >
             <defs>
-              <filter
-                id="node-glow"
-                x="-50%"
-                y="-50%"
-                width="200%"
-                height="200%"
-              >
-                <feGaussianBlur stdDeviation="6" />
-              </filter>
               <marker
                 id="arrow"
                 viewBox="0 0 10 10"

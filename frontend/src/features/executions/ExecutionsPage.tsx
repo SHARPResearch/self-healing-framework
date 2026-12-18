@@ -316,7 +316,7 @@ export function ExecutionsPage() {
                     the same scenario within the cooldown window to produce one.
                   </p>
                 ) : (
-                  <ul className="max-h-56 divide-y divide-border/40 overflow-y-auto">
+                  <ul className="max-h-56 divide-y divide-border/40 overflow-y-auto scrollbar-slim">
                     {guardrailBlocks.map((d) => (
                       <li key={d.decision_id} className="px-3 py-2">
                         <div className="flex items-baseline justify-between gap-2">

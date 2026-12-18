@@ -44,7 +44,7 @@ export function AnomalyEvidenceModal({ anomalyId, onClose }: Props) {
       onClick={onClose}
     >
       <div
-        className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-border bg-background shadow-2xl"
+        className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto scrollbar-slim rounded-xl border border-border bg-background shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

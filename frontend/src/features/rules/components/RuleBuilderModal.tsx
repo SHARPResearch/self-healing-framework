@@ -211,7 +211,7 @@ export function RuleBuilderModal({ open, seed, onClose, onSave }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[96vh] max-w-6xl overflow-y-auto sm:max-w-6xl">
+      <DialogContent className="max-h-[96vh] max-w-6xl overflow-y-auto scrollbar-slim sm:max-w-6xl">
         <DialogHeader>
           <DialogTitle>New Custom Rule</DialogTitle>
           <DialogDescription>

@@ -50,14 +50,16 @@ def _base_url() -> str:
 
 
 async def fetch_topology(timeout: float = 3.0) -> dict[str, Any] | None:
-    """`GET /api/topology`. None when Component 1 is unavailable."""
+    """GET Component 1's /api/topology. Returns None when it is unreachable."""
     url = f"{_base_url()}/api/topology"
     try:
+        from app.integration.component1 import auth_headers
+
         async with httpx.AsyncClient(timeout=timeout) as client:
-            response = await client.get(url)
+            response = await client.get(url, headers=auth_headers())
             response.raise_for_status()
             payload = response.json()
-    except Exception as exc:  # noqa: BLE001 - integration must never break boot
+    except Exception as exc:  # noqa: BLE001 - must never block startup
         log.warning("Component 1 topology unavailable at %s: %s", url, exc)
         return None
 

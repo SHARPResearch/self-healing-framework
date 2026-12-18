@@ -1,15 +1,3 @@
-/**
- * SHARP web server: one origin for the browser.
- *
- *   /api/auth/*   Better Auth (sign up, sign in, organizations, invitations, /jwks, /token)
- *   /api/*, /ws/* proxied to ml-backend (it verifies the JWT itself; this is transport only)
- *   everything else  the built dashboard (frontend/dist), with index.html for client routes
- *
- * One origin keeps the session cookie first-party: on Render the dashboard and the auth service
- * would otherwise sit on two *.onrender.com hosts, which browsers treat as different sites.
- * In local development Vite serves the dashboard and proxies /api/auth here instead (STATIC_DIR
- * unset).
- */
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,13 +10,14 @@ import { auth, pool } from "./auth.js";
 
 const PORT = Number(process.env.PORT ?? 8010);
 const ML_BACKEND_URL = process.env.ML_BACKEND_URL ?? "http://localhost:8002";
+const DECISION_ENGINE_URL = (process.env.DECISION_ENGINE_URL ?? "").replace(/\/$/, "");
 const here = path.dirname(fileURLToPath(import.meta.url));
 const STATIC_DIR = process.env.STATIC_DIR ? path.resolve(here, "..", process.env.STATIC_DIR) : null;
 
 async function migrate() {
   const { toBeCreated, toBeAdded, runMigrations } = await getMigrations(auth.options);
   if (toBeCreated.length || toBeAdded.length) {
-    console.log(`auth: migrating (${toBeCreated.map((t) => t.table).join(", ") || "new columns"})`);
+    console.log("auth: migrating", { toBeCreated, toBeAdded });
     await runMigrations();
   }
 }
@@ -59,6 +48,31 @@ app.get("/healthz", async (_req, res) => {
 // Better Auth reads the raw body itself: no body parser before it.
 app.all("/api/auth/{*rest}", toNodeHandler(auth));
 
+const c2Prefixes = [
+  "/api/graph",
+  "/api/decisions",
+  "/api/anomalies",
+  "/api/history",
+  "/api/rules",
+  "/api/settings",
+  "/api/debug",
+  "/api/escalations",
+  "/api/shadow",
+  "/api/executions",
+  "/api/infra",
+  "/api/app",
+];
+
+if (DECISION_ENGINE_URL) {
+  const toDecisionEngine = createProxyMiddleware({
+    target: DECISION_ENGINE_URL,
+    changeOrigin: true,
+    pathFilter: c2Prefixes,
+    logger: console,
+  });
+  app.use(toDecisionEngine);
+}
+
 const toBackend = createProxyMiddleware({
   target: ML_BACKEND_URL,
   changeOrigin: true,
@@ -71,9 +85,12 @@ app.use(toBackend);
 if (STATIC_DIR && existsSync(STATIC_DIR)) {
   app.use(express.static(STATIC_DIR, { index: false, maxAge: "1h" }));
   app.get("/{*rest}", (_req, res) => res.sendFile(path.join(STATIC_DIR, "index.html")));
-  console.log(`serving the dashboard from ${STATIC_DIR}`);
+  console.log("serving the dashboard from", STATIC_DIR);
 }
 
 await migrate();
-const server = app.listen(PORT, () => console.log(`SHARP web on :${PORT}, ml-backend at ${ML_BACKEND_URL}`));
+const server = app.listen(PORT, () => {
+  console.log(`SHARP web on :${PORT}, ml-backend at ${ML_BACKEND_URL}`);
+  if (DECISION_ENGINE_URL) console.log(`decision-engine proxy at ${DECISION_ENGINE_URL}`);
+});
 server.on("upgrade", toBackend.upgrade);        // the dashboard's WebSocket

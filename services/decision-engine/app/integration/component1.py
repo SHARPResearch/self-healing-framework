@@ -48,12 +48,19 @@ def _base_url() -> str:
     return (getattr(settings, "COMPONENT1_URL", "") or "http://localhost:8002").rstrip("/")
 
 
+def auth_headers() -> dict[str, str]:
+    token = (getattr(settings, "COMPONENT1_SERVICE_TOKEN", "") or "").strip()
+    if not token:
+        return {}
+    return {"Authorization": f"Bearer {token}"}
+
+
 async def fetch_services(timeout: float = 3.0) -> list[dict[str, Any]]:
     """`GET /api/services`. Returns [] (and logs) when Component 1 is unavailable."""
     url = f"{_base_url()}/api/services"
     try:
         async with httpx.AsyncClient(timeout=timeout) as client:
-            response = await client.get(url)
+            response = await client.get(url, headers=auth_headers())
             response.raise_for_status()
             payload = response.json()
     except Exception as exc:  # noqa: BLE001 - integration must never raise into the pipeline

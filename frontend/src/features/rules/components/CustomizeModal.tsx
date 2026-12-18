@@ -114,7 +114,7 @@ export function CustomizeModal({ rule, onClose, onSave, onClone }: Props) {
 
   return (
     <Dialog open={!!rule} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
+      <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto scrollbar-slim">
         <DialogHeader>
           <DialogTitle className="font-mono text-base">{rule.id}</DialogTitle>
           <DialogDescription>

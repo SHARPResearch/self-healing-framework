@@ -30,6 +30,12 @@ export interface NavItem {
 export interface NavGroup {
   label: string;
   items: NavItem[];
+  subgroups?: NavSubgroup[];
+}
+
+export interface NavSubgroup {
+  label: string;
+  items: NavItem[];
 }
 
 export const navGroups: NavGroup[] = [
@@ -44,17 +50,38 @@ export const navGroups: NavGroup[] = [
     label: "Decision Engine",
     items: [
       { label: "Overview", to: "/decision-engine", icon: LayoutDashboard },
-      { label: "RL Policy", to: "/rl-policy", icon: Brain },
-      { label: "Arbitration", to: "/arbitration", icon: Gavel },
-      { label: "Shadow Training", to: "/shadow-training", icon: Eye },
-      { label: "Ablation studies", to: "/ablation", icon: FlaskConical },
-      { label: "Dependency graph", to: "/dependency-graph", icon: GitBranch },
-      { to: "/anomalies", label: "Anomalies", icon: AlertTriangle },
-      { label: "Decisions", to: "/decisions", icon: Zap },
-      { label: "Escalations", to: "/escalations", icon: UserCheck },
-      { label: "Shadow mode", to: "/shadow", icon: Eye },
-      { label: "Executions", to: "/executions", icon: Cpu },
-      { label: "Rules", to: "/rules", icon: Sliders },
+    ],
+    subgroups: [
+      {
+        label: "- Decision Lifecycle",
+        items: [
+          { to: "/anomalies", label: "Anomalies", icon: AlertTriangle },
+          { label: "Decisions", to: "/decisions", icon: Zap },
+          { label: "Executions", to: "/executions", icon: Cpu },
+          { label: "Escalations", to: "/escalations", icon: UserCheck },
+        ],
+      },
+      {
+        label: "- Controls & Review",
+        items: [
+          {
+            label: "Dependency graph",
+            to: "/dependency-graph",
+            icon: GitBranch,
+          },
+          { label: "Shadow mode", to: "/shadow", icon: Eye },
+          { label: "Rules", to: "/rules", icon: Sliders },
+        ],
+      },
+      {
+        label: "- Adaptive Learning",
+        items: [
+          { label: "RL Policy", to: "/rl-policy", icon: Brain },
+          { label: "Arbitration", to: "/arbitration", icon: Gavel },
+          { label: "Shadow Training", to: "/shadow-training", icon: Eye },
+          { label: "Ablation studies", to: "/ablation", icon: FlaskConical },
+        ],
+      },
     ],
   },
   {

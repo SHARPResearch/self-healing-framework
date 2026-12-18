@@ -64,6 +64,37 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 </li>
               ))}
             </ul>
+            {group.subgroups?.map((subgroup) => (
+              <div key={subgroup.label} className="mt-2">
+                {!collapsed && (
+                  <p className="mb-1 px-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                    {subgroup.label}
+                  </p>
+                )}
+                <ul className="space-y-0.5">
+                  {subgroup.items.map((item) => (
+                    <li key={item.to}>
+                      <NavLink
+                        to={item.to}
+                        className={({ isActive }) =>
+                          cn(
+                            "flex items-center gap-2.5 rounded-md py-1.5 pr-2.5 text-sm transition-colors",
+                            collapsed ? "px-2.5" : "pl-4",
+                            isActive
+                              ? "bg-secondary font-medium text-secondary-foreground"
+                              : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                          )
+                        }
+                        title={collapsed ? item.label : undefined}
+                      >
+                        <item.icon className="size-4 shrink-0" />
+                        {!collapsed && <span>{item.label}</span>}
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         ))}
       </nav>

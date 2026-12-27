@@ -1,10 +1,10 @@
 // frontend\src\features\decisions\lib\format.ts
 // Duration + timestamp formatting for the decision-run visualisation.
 
-/** Milliseconds as a compact human duration: "0ms" · "412ms" · "1.24s" · "2m 05s". */
+/** Milliseconds as a compact human duration: "0ms" - "412ms" - "1.24s" - "2m 05s". */
 export function formatDuration(ms: number | null | undefined): string {
   if (ms === null || ms === undefined || !Number.isFinite(ms) || ms < 0) {
-    return "—";
+    return "-";
   }
   if (ms < 1) return "<1ms";
   if (ms < 1000) return `${Math.round(ms)}ms`;
@@ -15,19 +15,19 @@ export function formatDuration(ms: number | null | undefined): string {
   return `${minutes}m ${String(seconds).padStart(2, "0")}s`;
 }
 
-/** Wall-clock time of day, 24h, seconds included — "14:22:07". */
+/** Wall-clock time of day, 24h, seconds included - "14:22:07". */
 export function formatClock(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "-";
   return d.toLocaleTimeString([], { hour12: false });
 }
 
-/** Full local timestamp — "18 Nov 2026, 14:22:07". */
+/** Full local timestamp - "18 Nov 2026, 14:22:07". */
 export function formatStamp(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "-";
   return d.toLocaleString([], { hour12: false });
 }
 
@@ -43,11 +43,11 @@ export function spanMs(
   return Math.max(0, b - a);
 }
 
-/** "8s ago" · "3m ago" — relative to now, for live chips. */
+/** "8s ago" - "3m ago" - relative to now, for live chips. */
 export function ago(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return "—";
+  if (Number.isNaN(then)) return "-";
   const diff = Date.now() - then;
   if (diff < 1500) return "just now";
   if (diff < 60_000) return `${Math.round(diff / 1000)}s ago`;

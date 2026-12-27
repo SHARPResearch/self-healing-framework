@@ -35,7 +35,7 @@ const STATUS_STYLE: Record<string, string> = {
   MANUAL_REQUIRED: "bg-status-critical/12 text-status-critical border-status-critical/40",
 };
 
-/** The three attempts the worker fires, from escalation/README.md §1. */
+/** The three attempts the worker fires, from escalation/README.md 1. */
 const ATTEMPT_PLAN = [
   { attempt: 1, at: "T+0", template: "Initial" },
   { attempt: 2, at: "T+5m", template: "Reminder" },
@@ -76,7 +76,7 @@ function AttemptDots({ attempts, max }: { attempts: number; max: number }) {
 /**
  * Human-in-the-loop queue (stage 6). Lists every escalation row, shows the
  * three-attempt delivery plan with what actually went out, and lets the
- * operator approve or reject — which is what `POST /ack` records.
+ * operator approve or reject  which is what `POST /ack` records.
  */
 export function EscalationsPage() {
   const [filter, setFilter] = useState<Filter>("ALL");
@@ -178,10 +178,10 @@ export function EscalationsPage() {
         className: "font-mono text-[10px] text-muted-foreground",
         render: (row) =>
           terminal(row.status)
-            ? "—"
+            ? ""
             : row.next_attempt_at
               ? `${formatClock(row.next_attempt_at)} (${ago(row.next_attempt_at)})`
-              : "—",
+              : "",
       },
       {
         key: "created_at",
@@ -198,7 +198,7 @@ export function EscalationsPage() {
   const selected =
     rows.find((r) => r.id === selectedId) ?? rows[0] ?? null;
 
-  // JSONB columns arrive as encoded strings from the engine — decode once.
+  // JSONB columns arrive as encoded strings from the engine  decode once.
   const selectedAttempts = selected
     ? asJson<ApiEscalationAttempt[]>(selected.notifications, [])
     : [];
@@ -315,7 +315,7 @@ export function EscalationsPage() {
               )}
             >
               {f.replace("_", " ")}
-              {f !== "ALL" && counts[f] ? ` · ${counts[f]}` : ""}
+              {f !== "ALL" && counts[f] ? `  ${counts[f]}` : ""}
             </button>
           ))}
         </div>
@@ -323,7 +323,7 @@ export function EscalationsPage() {
         {loading && all.length === 0 ? (
           <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-border/60 text-xs text-muted-foreground">
             <Loader2 className="mr-2 size-4 animate-spin" />
-            Loading escalations…
+            Loading escalations
           </div>
         ) : (
           <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -384,7 +384,7 @@ export function EscalationsPage() {
                             to={`/decisions/${encodeURIComponent(selected.decision_id)}`}
                             className="font-mono text-status-warn hover:underline"
                           >
-                            open run →
+                            open run 
                           </Link>
                         </dd>
                       </div>
@@ -436,7 +436,7 @@ export function EscalationsPage() {
                                   </span>
                                 </span>
                                 <span className="shrink-0 font-mono text-[9px] text-muted-foreground">
-                                  {sent?.sent_at ? formatClock(sent.sent_at) : "—"}
+                                  {sent?.sent_at ? formatClock(sent.sent_at) : ""}
                                 </span>
                               </div>
                               <p className="truncate text-[10px] text-muted-foreground">
@@ -466,7 +466,7 @@ export function EscalationsPage() {
                         by {selectedResponse.by ?? "unknown"}
                       </p>
                       <p className="font-mono text-[10px] text-muted-foreground">
-                        {selectedResponse.at ? formatStamp(selectedResponse.at) : "—"}
+                        {selectedResponse.at ? formatStamp(selectedResponse.at) : ""}
                       </p>
                       {selectedResponse.note && (
                         <p className="mt-1 text-[11px]">{selectedResponse.note}</p>
@@ -478,10 +478,10 @@ export function EscalationsPage() {
                           </p>
                           <p className="mt-0.5 font-mono text-[11px]">
                             <span className="font-semibold">
-                              {selectedResponse.execution.status ?? "—"}
+                              {selectedResponse.execution.status ?? ""}
                             </span>
                             {selectedResponse.execution.action
-                              ? ` · ${selectedResponse.execution.action}`
+                              ? `  ${selectedResponse.execution.action}`
                               : ""}
                           </p>
                           {selectedResponse.execution.message && (

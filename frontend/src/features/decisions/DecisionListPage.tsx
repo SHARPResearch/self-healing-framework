@@ -103,7 +103,7 @@ export function DecisionListPage() {
         header: "Rule",
         sortValue: (row) => row.rule_id ?? "",
         className: "font-mono text-xs text-muted-foreground",
-        render: (row) => row.rule_id ?? "—",
+        render: (row) => row.rule_id ?? "",
       },
       {
         key: "severity",

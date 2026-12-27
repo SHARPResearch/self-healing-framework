@@ -117,7 +117,7 @@ export function ExecutionsPage() {
               to={`/decisions/${encodeURIComponent(row.decision_id)}`}
               className="font-mono text-[9px] text-status-warn hover:underline"
             >
-              run →
+              run 
             </Link>
           </>
         ),
@@ -142,7 +142,7 @@ export function ExecutionsPage() {
         className: "max-w-[18rem] text-[10px] text-muted-foreground",
         render: (row) => (
           <span className="line-clamp-2" title={row.message ?? ""}>
-            {row.message ?? "—"}
+            {row.message ?? ""}
           </span>
         ),
       },
@@ -193,7 +193,7 @@ export function ExecutionsPage() {
             <p className="text-sm text-muted-foreground">
               What the executor actually did, and every action the safety
               guardrails refused to send. Both are written by the pipeline at
-              runtime — nothing here is simulated by the UI.
+              runtime  nothing here is simulated by the UI.
             </p>
           </div>
           <Button
@@ -246,9 +246,9 @@ export function ExecutionsPage() {
         <div className="rounded-lg border border-border/60 px-3 py-2 text-[11px] text-muted-foreground">
           <span className="font-medium text-foreground">Executor: </span>
           {dryRun
-            ? "Noop (KUBERNETES_DRY_RUN=1) — every action is recorded as NOT_IMPLEMENTED, which means the decision reached execution but no cluster call was made."
+            ? "Noop (KUBERNETES_DRY_RUN=1)  every action is recorded as NOT_IMPLEMENTED, which means the decision reached execution but no cluster call was made."
             : rows.length > 0
-              ? "Kubernetes client is issuing real calls — statuses below come from the API server, not a dry run."
+              ? "Kubernetes client is issuing real calls  statuses below come from the API server, not a dry run."
               : "No executions recorded yet, so the executor mode cannot be inferred. See services/decision-engine/.env.example for KUBERNETES_* settings."}
         </div>
 
@@ -262,7 +262,7 @@ export function ExecutionsPage() {
         {loading ? (
           <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-border/60 text-xs text-muted-foreground">
             <Loader2 className="mr-2 size-4 animate-spin" />
-            Loading execution log…
+            Loading execution log
           </div>
         ) : (
           <div className="grid gap-3 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -321,7 +321,7 @@ export function ExecutionsPage() {
                       <li key={d.decision_id} className="px-3 py-2">
                         <div className="flex items-baseline justify-between gap-2">
                           <span className="text-[11px] font-medium">
-                            {d.service_id} · {d.action}
+                            {d.service_id}  {d.action}
                           </span>
                           <span className="shrink-0 font-mono text-[9px] text-muted-foreground">
                             {ago(d.created_at)}
@@ -334,7 +334,7 @@ export function ExecutionsPage() {
                           to={`/decisions/${encodeURIComponent(d.decision_id)}`}
                           className="font-mono text-[9px] text-status-warn hover:underline"
                         >
-                          open run →
+                          open run 
                         </Link>
                       </li>
                     ))}
@@ -359,7 +359,7 @@ export function ExecutionsPage() {
                       >
                         <span className="truncate">{service}</span>
                         <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
-                          {info.total} · last {formatClock(info.last)}
+                          {info.total}  last {formatClock(info.last)}
                         </span>
                       </li>
                     ))}

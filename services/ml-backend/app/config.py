@@ -95,6 +95,11 @@ class Settings(BaseSettings):
     auth_jwks_url: str = "http://localhost:8010/api/auth/jwks"
     auth_issuer: str = "http://localhost:5173"
     auth_audience: str = "sharp-ml-backend"
+    # Server-to-server token for trusted backends (Component 2). When set, a Bearer token
+    # matching this value authenticates as an operator service principal instead of requiring
+    # a user JWT. X-Tenant-Id (or service_tenant, or "default") selects whose fleet it reads.
+    service_api_token: str = ""
+    service_tenant: str = ""
     # The organization that owns the monitored cluster in live mode (its Better Auth organization
     # id); only that tenant sees the live fleet. Unset in replay mode: every organization gets its
     # own demo fleet, started on first use, at most MAX_TENANTS of them (memory bound).

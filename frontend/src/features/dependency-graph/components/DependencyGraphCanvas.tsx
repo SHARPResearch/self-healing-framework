@@ -279,7 +279,7 @@ export function DependencyGraphCanvas({
           </p>
           <p className="mt-1 text-xs text-muted-foreground">{error}</p>
           <p className="mt-3 text-xs text-muted-foreground">
-            Is the backend running at http://localhost:8000?
+            Is the decision-engine API reachable through this origin?
           </p>
         </div>
       </div>

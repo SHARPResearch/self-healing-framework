@@ -1,11 +1,30 @@
 // frontend\src\lib\api.ts
 
-const API_BASE =
-  import.meta.env.VITE_API_BASE ??
-  (import.meta.env.PROD ? "" : "http://localhost:8000");
+import { AUTH_ENABLED, clearAccessToken, getAccessToken } from "./auth";
+
+const API_BASE = (
+  import.meta.env.VITE_API_BASE ||
+  (import.meta.env.PROD ? "" : "http://localhost:8000")
+).replace(/\/$/, "");
+
+async function send(path: string, init?: RequestInit): Promise<Response> {
+  const headers = new Headers(init?.headers);
+  const token = await getAccessToken();
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+  // When same-origin (sharp-web proxy), tag requests from the C2 client so /api/services
+  // and other shared paths go to the decision engine instead of C1's /api/services.
+  if (API_BASE === "") headers.set("X-Decision-Engine", "1");
+  return fetch(`${API_BASE}${path}`, { ...init, headers });
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, init);
+  let response = await send(path, init);
+  if (response.status === 401 && AUTH_ENABLED) {
+    clearAccessToken();
+    response = await send(path, init);
+  }
   if (!response.ok)
     throw new Error(`API request failed (${response.status}): ${path}`);
   return response.json() as Promise<T>;

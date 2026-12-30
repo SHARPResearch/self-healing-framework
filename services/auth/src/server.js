@@ -63,11 +63,18 @@ const c2Prefixes = [
   "/api/app",
 ];
 
+function isDecisionEngineRequest(pathname, req) {
+  // Requests from the dashboard's C2 client (lib/api.ts) carry X-Decision-Engine: 1 so shared
+  // paths like /api/services reach C2 rather than C1's identically named endpoint.
+  if (req.headers["x-decision-engine"] === "1") return true;
+  return c2Prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
 if (DECISION_ENGINE_URL) {
   const toDecisionEngine = createProxyMiddleware({
     target: DECISION_ENGINE_URL,
     changeOrigin: true,
-    pathFilter: c2Prefixes,
+    pathFilter: isDecisionEngineRequest,
     logger: console,
   });
   app.use(toDecisionEngine);

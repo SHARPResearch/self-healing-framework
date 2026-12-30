@@ -55,6 +55,7 @@ class Settings:
     COMPONENT1_URL: str = os.getenv("COMPONENT1_URL", "http://localhost:8002")
     # Optional service-to-service token for C1 deployments that require JWT auth.
     COMPONENT1_SERVICE_TOKEN: str = os.getenv("COMPONENT1_SERVICE_TOKEN", "")
+    COMPONENT1_TENANT: str = os.getenv("COMPONENT1_TENANT", "")
 
     # ── Developer convenience ──────────────────────────────────────
     # Auto-open the Swagger UI in the default browser when the server

@@ -18,6 +18,7 @@ Permissions, the same names the auth service grants (services/auth/src/auth.js):
 With AUTH_MODE=off (the laptop demo, the tests) every caller is the owner of tenant "default".
 """
 
+import hmac
 import logging
 from dataclasses import dataclass
 from typing import Optional
@@ -86,19 +87,23 @@ def verify_token(token: str) -> Principal:
                      tenant=claims["org"], role=claims.get("role") or "viewer")
 
 
-def principal_from_header(authorization: Optional[str]) -> Principal:
+def principal_from_header(authorization: Optional[str], tenant_header: Optional[str] = None) -> Principal:
     if settings.auth_mode != "jwt":
         return ANONYMOUS_OWNER
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(401, "sign in required", headers={"WWW-Authenticate": "Bearer"})
+    token = authorization[7:].strip()
+    if settings.service_api_token and hmac.compare_digest(token, settings.service_api_token):
+        tenant = (tenant_header or settings.service_tenant or DEFAULT_TENANT).strip() or DEFAULT_TENANT
+        return Principal("service:component2", "service:component2", tenant, "operator")
     try:
-        return verify_token(authorization[7:].strip())
+        return verify_token(token)
     except TokenError as exc:
         raise HTTPException(401, str(exc), headers={"WWW-Authenticate": "Bearer"})
 
 
 async def current_principal(request: Request) -> Principal:
-    return principal_from_header(request.headers.get("authorization"))
+    return principal_from_header(request.headers.get("authorization"), request.headers.get("x-tenant-id"))
 
 
 def require(permission: str):

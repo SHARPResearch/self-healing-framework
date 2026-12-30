@@ -49,10 +49,14 @@ def _base_url() -> str:
 
 
 def auth_headers() -> dict[str, str]:
+    headers: dict[str, str] = {}
     token = (getattr(settings, "COMPONENT1_SERVICE_TOKEN", "") or "").strip()
-    if not token:
-        return {}
-    return {"Authorization": f"Bearer {token}"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    tenant = (getattr(settings, "COMPONENT1_TENANT", "") or "").strip()
+    if tenant:
+        headers["X-Tenant-Id"] = tenant
+    return headers
 
 
 async def fetch_services(timeout: float = 3.0) -> list[dict[str, Any]]:

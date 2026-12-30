@@ -1,6 +1,8 @@
 // frontend\src\lib\api.ts
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:8000";
+const API_BASE =
+  import.meta.env.VITE_API_BASE ??
+  (import.meta.env.PROD ? "" : "http://localhost:8000");
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, init);
@@ -741,9 +743,10 @@ export async function fetchExecutions(
 ): Promise<ApiExecutionRow[]> {
   const qs = new URLSearchParams({ limit: String(limit) });
   if (serviceId) qs.set("service_id", serviceId);
-  const data = await ruleRequest<{ count: number; executions: ApiExecutionRow[] }>(
-    `/api/executions?${qs.toString()}`,
-  );
+  const data = await ruleRequest<{
+    count: number;
+    executions: ApiExecutionRow[];
+  }>(`/api/executions?${qs.toString()}`);
   return data.executions ?? [];
 }
 

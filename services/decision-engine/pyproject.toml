@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "decision-engine"
 version = "0.1.0"
@@ -17,6 +21,10 @@ dependencies = [
     "redis>=5.0",
     "kubernetes>=29.0.0",
 ]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+exclude = ["tests*"]
 
 [dependency-groups]
 dev = [
